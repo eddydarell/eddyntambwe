@@ -1,0 +1,11 @@
+.git
+.gitignore
+node_modules
+dist
+scripts
+*.md
+!README.md
+.env
+.env.*
+.DS_Store
+*.log

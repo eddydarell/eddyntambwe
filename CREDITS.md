@@ -1,0 +1,29 @@
+# Credits
+
+## Photography
+
+Pexels free stock photos are stored locally in `public/images/`.
+
+- Code / laptop: Pexels photo 1181271 — https://www.pexels.com/photo/1181271/
+- Server room / racks: Pexels photo 325229 — https://www.pexels.com/photo/325229/
+- Construction machinery: Pexels photo 12153082 — https://www.pexels.com/photo/12153082/
+
+Pexels licenses permit reuse, modification and commercial use. Attribution is appreciated but not required.
+
+## Personal portrait
+
+The portrait in `public/images/extracted-1.png` was extracted from the supplied Capgemini CV PDF. Replace it with a high-resolution original before production use.
+
+## Libraries
+
+- Anime.js 4 — https://animejs.com/
+- Three.js — https://threejs.org/ (hero background scene)
+- simple-icons — https://simpleicons.org/ (brand SVG marks for the skill graph)
+- Vite — https://vite.dev/
+- TypeScript — https://www.typescriptlang.org/
+- Playwright (dev-only, for ad hoc visual/console-error checks) — https://playwright.dev/
+
+## Content
+
+- Substack articles are pulled from the live feed at https://eddyntambwe.substack.com/feed and embedded in `src/data.ts`.
+

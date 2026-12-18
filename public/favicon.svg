@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="9 8 47 47">
+  <title>EN</title>
+  <style>
+    path { fill: #171916; }
+    @media (prefers-color-scheme: dark) { path { fill: #e9edf0; } }
+  </style>
+  <path d="M13 20h15v4H18v6h9v4h-9v6h10v4H13Zm19 24V20h5l10 15V20h5v24h-5L37 29v15Z"/>
+</svg>
