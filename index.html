@@ -4,6 +4,31 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0d10" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('eddy-theme');
+        if (savedTheme !== 'light' && savedTheme !== 'dark') {
+          savedTheme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.dataset.theme = savedTheme;
+      } catch (error) {}
+    </script>
+    <style>
+      :root { color-scheme: dark; background: #0b0d10; }
+      html, body { margin: 0; background: #0b0d10; color: #e9edf0; }
+      :root[data-theme='light'] { color-scheme: light; background: #e9e7df; }
+      :root[data-theme='light'] body { background: #e9e7df; color: #171916; }
+      #boot-screen {
+        position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center;
+        padding: 24px; background: #06070a; transition: opacity .6s ease, clip-path .6s ease;
+      }
+      .boot-inner { width: min(640px, 88vw); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #8be04f; }
+      .boot-log { margin: 0 0 18px; height: 230px; overflow: hidden; white-space: pre-wrap; line-height: 1.9; color: #8be04f; text-shadow: 0 0 6px rgba(139,224,79,.35); }
+      .boot-progress { height: 6px; border: 1px solid #233018; background: #0c1308; overflow: hidden; }
+      .boot-bar { height: 100%; width: 0; background: linear-gradient(90deg, #4f7a1e, #c9ff3d); transition: width .3s ease; }
+      .boot-meta { display: flex; justify-content: space-between; margin: 12px 0 0; color: #5c7a3a; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    </style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="description" content="Eddy Ntambwe — Senior Software Engineer building cloud-native, AI-enabled systems across aviation, ERP, automotive and startup domains." />
     <meta name="author" content="Eddy Ntambwe" />
