@@ -1,4 +1,17 @@
-import * as THREE from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  EdgesGeometry,
+  IcosahedronGeometry,
+  LineBasicMaterial,
+  LineSegments,
+  PerspectiveCamera,
+  Points,
+  PointsMaterial,
+  Scene,
+  WebGLRenderer
+} from 'three';
 
 export function initHeroScene(): () => void {
   const canvas = document.querySelector('#hero-scene') as HTMLCanvasElement | null;
@@ -11,25 +24,25 @@ export function initHeroScene(): () => void {
     return () => {};
   }
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(48, 1, 0.1, 100);
   camera.position.set(0, 0, 9);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
 
   const themeColor = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const limeColor = new THREE.Color(themeColor('--lime'));
-  const coralColor = new THREE.Color(themeColor('--coral'));
+  const limeColor = new Color(themeColor('--lime'));
+  const coralColor = new Color(themeColor('--coral'));
 
-  const icoGeometry = new THREE.IcosahedronGeometry(2.4, 1);
-  const icoEdges = new THREE.EdgesGeometry(icoGeometry);
-  const icoLines = new THREE.LineSegments(icoEdges, new THREE.LineBasicMaterial({ color: limeColor, transparent: true, opacity: 0.35 }));
+  const icoGeometry = new IcosahedronGeometry(2.4, 1);
+  const icoEdges = new EdgesGeometry(icoGeometry);
+  const icoLines = new LineSegments(icoEdges, new LineBasicMaterial({ color: limeColor, transparent: true, opacity: 0.35 }));
   scene.add(icoLines);
 
-  const innerGeometry = new THREE.IcosahedronGeometry(1.3, 0);
-  const innerEdges = new THREE.EdgesGeometry(innerGeometry);
-  const innerLines = new THREE.LineSegments(innerEdges, new THREE.LineBasicMaterial({ color: coralColor, transparent: true, opacity: 0.22 }));
+  const innerGeometry = new IcosahedronGeometry(1.3, 0);
+  const innerEdges = new EdgesGeometry(innerGeometry);
+  const innerLines = new LineSegments(innerEdges, new LineBasicMaterial({ color: coralColor, transparent: true, opacity: 0.22 }));
   scene.add(innerLines);
 
   const pointCount = 160;
@@ -42,10 +55,10 @@ export function initHeroScene(): () => void {
     positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
     positions[i * 3 + 2] = radius * Math.cos(phi);
   }
-  const pointsGeometry = new THREE.BufferGeometry();
-  pointsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const pointsMaterial = new THREE.PointsMaterial({ color: limeColor, size: 0.035, transparent: true, opacity: 0.55 });
-  const points = new THREE.Points(pointsGeometry, pointsMaterial);
+  const pointsGeometry = new BufferGeometry();
+  pointsGeometry.setAttribute('position', new BufferAttribute(positions, 3));
+  const pointsMaterial = new PointsMaterial({ color: limeColor, size: 0.035, transparent: true, opacity: 0.55 });
+  const points = new Points(pointsGeometry, pointsMaterial);
   scene.add(points);
 
   function syncTheme() {

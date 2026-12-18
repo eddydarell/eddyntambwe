@@ -93,15 +93,10 @@ export interface Article {
   url: string;
 }
 
-/** Pulled from https://eddyntambwe.substack.com/feed */
-export const articles: Article[] = [
-  { title: 'Deterministic Schema Fingerprinting', description: 'The surprisingly useful side of cryptography.', date: '2026-08-12', url: 'https://eddyntambwe.substack.com/p/deterministic-schema-fingerprinting' },
-  { title: 'Productive Under Pressure', description: 'Lessons from three months of building the plane while flying it.', date: '2026-04-15', url: 'https://eddyntambwe.substack.com/p/productive-under-pressure-how-i-stayed' },
-  { title: 'The Year I Finally Stopped Running from Vim', description: "A software engineer's journey from Vim panic to Neovim enlightenment.", date: '2026-02-03', url: 'https://eddyntambwe.substack.com/p/the-year-i-finally-stopped-running' },
-  { title: 'The Enduring Value of Hard, Honest Work', description: 'Hard, honest work is never lost.', date: '2025-12-23', url: 'https://eddyntambwe.substack.com/p/the-enduring-value-of-hard-honest' },
-  { title: 'Building Resilient Software', description: 'The art of building for now.', date: '2025-12-06', url: 'https://eddyntambwe.substack.com/p/building-resilient-software-df7' },
-  { title: 'The Myth of the "10x Engineer"', description: 'Why collaboration outperforms individual heroics.', date: '2025-10-31', url: 'https://eddyntambwe.substack.com/p/the-myth-of-the-10x-engineer' }
-];
+/** Generated at build time from https://eddyntambwe.substack.com/feed by scripts/fetch-substack.mjs */
+import substackArticles from './substack-articles.json';
+
+export const articles: Article[] = substackArticles;
 
 export interface SkillNode {
   key: string;

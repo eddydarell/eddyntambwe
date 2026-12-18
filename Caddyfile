@@ -21,8 +21,8 @@
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 
-	# Images and favicon cache for a day.
-	@static path /images/* /favicon.svg
+	# Images, favicon and social preview cache for a day.
+	@static path /images/* /favicon.svg /og-image.png
 	header @static Cache-Control "public, max-age=86400"
 
 	# Hashed assets missing from disk should 404 rather than fall back to HTML.
@@ -32,8 +32,15 @@
 		file_server
 	}
 
+	# Single-page site: only real files exist; everything else gets the 404 page.
 	handle {
-		try_files {path} /index.html
+		try_files {path} {path}/index.html =404
+		file_server
+	}
+
+	handle_errors {
+		root * {$SITE_ROOT:/srv}
+		rewrite * /404.html
 		file_server
 	}
 }

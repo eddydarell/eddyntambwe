@@ -8,10 +8,13 @@ import { initScrollSignal } from './modules/scroll-signal';
 import { initInteractionScrambles } from './modules/text-effects';
 import { initNavigation } from './modules/navigation';
 import { initGreeting } from './modules/greeting';
-import { renderProjects, renderArticles } from './modules/content';
+import { renderProjects, renderArticles, initProjectVisuals } from './modules/content';
+import { initTheme, toggleTheme } from './modules/theme';
+import { submitContact, validateContact, type ContactFields } from './modules/contact';
 import { career } from './data';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+initTheme();
 
 function initHeroMotion(isDesktop: boolean) {
   const revealTargets = document.querySelectorAll('.reveal');
@@ -93,19 +96,14 @@ function initMetrics() {
 }
 
 function initThemeEasterEggs() {
-  const root = document.documentElement;
-  const saved = localStorage.getItem('eddy-theme');
-  if (saved === 'light' || (!saved && matchMedia('(prefers-color-scheme: light)').matches)) root.dataset.theme = 'light';
-
-  function toggleTheme() {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-    localStorage.setItem('eddy-theme', root.dataset.theme);
-  }
-
   let footerClicks = 0;
-  document.querySelector('#theme-easter')?.addEventListener('click', () => {
+  document.querySelector('#theme-easter')?.addEventListener('click', (event) => {
     footerClicks++;
-    if (footerClicks >= 3) toggleTheme();
+    if (footerClicks >= 3) {
+      const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+      toggleTheme({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+      footerClicks = 0;
+    }
   });
 
   const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
@@ -113,7 +111,10 @@ function initThemeEasterEggs() {
   window.addEventListener('keydown', (e) => {
     if (e.key === konami[konamiIndex]) {
       konamiIndex++;
-      if (konamiIndex === konami.length) { toggleTheme(); konamiIndex = 0; }
+      if (konamiIndex === konami.length) {
+        toggleTheme({ x: innerWidth / 2, y: innerHeight / 2 });
+        konamiIndex = 0;
+      }
     } else {
       konamiIndex = 0;
     }
@@ -121,32 +122,67 @@ function initThemeEasterEggs() {
 }
 
 function initContactForm() {
-  const form = document.querySelector('#contact-form') as HTMLFormElement;
+  const form = document.querySelector('#contact-form') as HTMLFormElement | null;
   if (!form) return;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const status = form.querySelector('.form-status') as HTMLElement;
     const button = form.querySelector('button') as HTMLButtonElement;
+    const data = new FormData(form);
+    const fields: ContactFields = {
+      name: String(data.get('name') ?? ''),
+      email: String(data.get('email') ?? ''),
+      subject: String(data.get('subject') ?? ''),
+      message: String(data.get('message') ?? '')
+    };
+    const errors = validateContact(fields);
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[name]').forEach((input) => {
+      const key = input.name as keyof ContactFields;
+      input.setAttribute('aria-invalid', String(Boolean(errors[key])));
+    });
+    if (Object.keys(errors).length) {
+      status.textContent = `✗ ${Object.values(errors)[0]}`;
+      return;
+    }
     status.textContent = 'staging commit…';
     button.setAttribute('disabled', '');
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    const data = new FormData(form);
-    const subject = encodeURIComponent(String(data.get('subject')));
-    const body = encodeURIComponent(`From: ${data.get('name')} <${data.get('email')}>\n\n${data.get('message')}`);
-    status.textContent = '✓ commit created locally — opening mail merge';
-    window.location.href = `mailto:eddydarell@gmail.com?subject=${subject}&body=${body}`;
-    button.removeAttribute('disabled');
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    try {
+      const result = await submitContact(fields, { accessKey: import.meta.env.VITE_WEB3FORMS_KEY });
+      if (result.mode === 'web3forms') {
+        status.textContent = '✓ commit pushed — message sent';
+        form.reset();
+      } else {
+        status.textContent = result.error
+          ? '! remote push failed — opening mail merge fallback'
+          : '✓ commit created locally — opening mail merge';
+        if (result.mailto) window.location.href = result.mailto;
+      }
+    } finally {
+      button.removeAttribute('disabled');
+    }
   });
+}
+
+function loadHeroScene() {
+  if (reducedMotion) return;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData) return;
+  const load = () => { import('./modules/scene').then((m) => m.initHeroScene()).catch(() => {}); };
+  const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+  if (idle) idle(load, { timeout: 1800 });
+  else setTimeout(load, 600);
 }
 
 function initSite() {
   renderProjects();
   renderArticles();
+  initProjectVisuals();
   initCareer();
   initSkills();
   initScrollSignal();
   initNavigation();
-  import('./modules/scene').then((m) => m.initHeroScene()).catch(() => {});
+  loadHeroScene();
   initTerminal();
   initThemeEasterEggs();
   initInteractionScrambles();

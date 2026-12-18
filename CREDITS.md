@@ -12,7 +12,9 @@ Pexels licenses permit reuse, modification and commercial use. Attribution is ap
 
 ## Personal portrait
 
-The portrait in `public/images/extracted-1.png` was extracted from the supplied Capgemini CV PDF. Replace it with a high-resolution original before production use.
+The portrait in `public/images/extracted-1.webp` was extracted from the supplied Capgemini CV PDF. Replace it with a high-resolution original before production use.
+
+Pexels photography is also served as AVIF/WebP responsive variants (`*-800.*`, `*-1600.*`) with the original JPEGs kept as `<picture>` fallbacks.
 
 ## Libraries
 

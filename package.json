@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "bunx vite",
-    "build": "bunx tsc && bunx vite build",
+    "fetch:substack": "bun run scripts/fetch-substack.mjs",
+    "build": "bun run scripts/fetch-substack.mjs && bunx tsc && bunx vite build",
     "preview": "bunx vite preview",
-    "check": "bunx tsc --noEmit"
+    "check": "bunx tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "animejs": "^4.2.2",
@@ -15,9 +18,11 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/three": "^0.187.0",
     "playwright": "^1.66.1",
     "typescript": "^5.9.3",
-    "vite": "^7.3.1"
+    "vite": "^7.3.1",
+    "vitest": "^5.1.2"
   }
 }

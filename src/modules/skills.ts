@@ -89,6 +89,19 @@ export function initSkills(): void {
   }));
   const nodes = rings.flat();
 
+  nodes.forEach((node, index) => {
+    node.el.addEventListener('keydown', (event) => {
+      let next = index;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % nodes.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + nodes.length) % nodes.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = nodes.length - 1;
+      else return;
+      event.preventDefault();
+      nodes[next].el.focus();
+    });
+  });
+
   function setActive(node: RingNode) {
     if (selected === node) return;
     const initial = selected === undefined;

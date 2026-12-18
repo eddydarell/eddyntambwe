@@ -76,16 +76,24 @@ A dark, engineering-led portfolio where the whole career is presented as a Git r
 
 Checked with a headless Chromium (Playwright) across light, dark, mobile (390×844) and `prefers-reduced-motion: reduce` — zero console/page errors in any mode. `bun run scripts/visual-check.cjs` (requires a dev server running on `:5190`) reproduces the same pass and writes screenshots to `/tmp` for a quick visual diff.
 
-## Remaining implementation work
+## Implemented in production pass
 
-- Generate a full custom portrait and remove unused extracted placeholder assets.
-- Convert Pexels JPEGs to AVIF/WebP responsive variants.
-- Build richer project visuals (real flight route, PIM architecture, geofence and legacy migration scrubber) beyond the current flight-route sketch.
-- Add Web3Forms when the access key is available; current delivery is prefilled `mailto:`.
-- Add build-time (rather than hand-copied) Substack RSS fetching so new posts appear automatically.
-- Add Vitest/Playwright test coverage as permanent CI checks (ad hoc Playwright checks were used during this pass; see Verification above).
-- Run a full mobile, accessibility and Lighthouse audit.
-- Add 404 and social preview metadata.
+- Removed unused extracted CV images; converted the portrait to WebP and Pexels photos to responsive AVIF/WebP `<picture>` sources.
+- Built animated project visuals: aircraft motion path, PIM packet flow, geofence drive, jQuery→Vue scrubber, punch-clock/server migration, interactive HSL/RGB picker (accent apply) and PlayInnovation blocks.
+- Substack RSS now refreshes at build time via `scripts/fetch-substack.mjs` with an offline fallback.
+- Contact delivery supports optional Web3Forms (`VITE_WEB3FORMS_KEY`) with validated `mailto:` fallback.
+- Terminal gained Tab completion, persistent history, safer HTML escaping and `aria-live` output; skill orbit gained arrow-key navigation.
+- Added 404 page, no-JS fallback, Open Graph/Twitter metadata, JSON-LD, OG image, sitemap and robots.txt.
+- Added Vitest unit tests (27), Playwright E2E tests (11), GitHub Actions CI (including Docker build verification) and Caddy 404/security/caching rules.
+- Lighthouse (production preview): Performance 99, Accessibility 100, Best Practices 100, SEO 100.
+
+## Remaining work (needs input or subjective review)
+
+- Replace the CV-extracted portrait with a high-resolution original when supplied.
+- Confirm career wording for DGDA, TimeWave and Volvo/Capgemini entries and add public repo links if desired.
+- Optionally add a live GitHub contribution view and set a production Web3Forms key.
+- Review ASCII→photo portrait reveal and fine-tune section timings/easing in browser.
+- Configure production domain/CDN, deploy preview and push release.
 
 ## Run commands
 

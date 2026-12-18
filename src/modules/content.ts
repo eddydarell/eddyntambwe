@@ -1,4 +1,85 @@
-import { projects, articles } from '../data';
+import { projects, articles, type Project } from '../data';
+
+function projectPicture(project: Project): string {
+  const base = project.photo.replace(/\.jpeg$/, '');
+  return `<picture class="project-picture">
+    <source type="image/avif" srcset="${base}-800.avif 800w, ${base}-1600.avif 1600w" sizes="(max-width: 900px) 100vw, 60vw">
+    <source type="image/webp" srcset="${base}-800.webp 800w, ${base}-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 60vw">
+    <img class="project-photo" src="${project.photo}" alt="" loading="lazy" decoding="async" width="1600" height="1068">
+  </picture>`;
+}
+
+function projectVisual(visual: string): string {
+  switch (visual) {
+    case 'flight':
+      return `<svg class="route-svg" viewBox="0 0 500 300" aria-hidden="true">
+        <path class="route-track" d="M70 220 C170 40 340 40 430 200"/>
+        <circle class="route-point" cx="70" cy="220" r="5"/>
+        <circle class="route-point" cx="430" cy="200" r="5"/>
+        <g class="flight-plane"><path d="M0 -9 L2 -2 L10 2 L2 2 L0 9 L-1 4 L-8 4 L-2 1 Z"/></g>
+      </svg>`;
+    case 'pim':
+      return `<div class="pim-diagram" aria-hidden="true">
+        <span class="pim-node">Vue UI</span>
+        <span class="pim-node">Bun API</span>
+        <span class="pim-node">Kafka</span>
+        <span class="pim-node">Qdrant</span>
+        <span class="pim-node">Postgres</span>
+        <span class="pim-node">Keycloak</span>
+        <i class="pim-packet p1"></i><i class="pim-packet p2"></i><i class="pim-packet p3"></i>
+      </div>`;
+    case 'fencing':
+      return `<svg class="fence-svg" viewBox="0 0 500 300" aria-hidden="true">
+        <polygon class="fence-zone" points="105,75 390,55 438,200 235,258 72,180"/>
+        <polygon class="fence-zone fence-inner" points="150,100 355,88 392,188 238,226 118,172"/>
+        <g class="fence-machine"><rect x="-16" y="-10" width="32" height="20" rx="3"/><circle cx="-8" cy="11" r="4"/><circle cx="8" cy="11" r="4"/><path d="M-4 -10 L2 -19 L8 -10"/></g>
+      </svg>
+      <span class="fence-badge">GEO · TIME</span>`;
+    case 'modernise':
+      return `<div class="modernise" data-scrubber>
+        <div class="modernise-pane modernise-new">
+          <span class="pane-tag">Vue · reactive</span>
+          <div class="new-cards"><span></span><span></span><span></span></div>
+        </div>
+        <div class="modernise-pane modernise-old">
+          <span class="pane-tag">jQuery · legacy</span>
+          <div class="old-toolbar"><i></i><i></i><i></i></div>
+          <div class="old-rows"><span></span><span></span><span></span></div>
+        </div>
+        <div class="scrub-divider"></div>
+        <input class="scrub-range" type="range" min="0" max="100" value="52" aria-label="Scrub between legacy jQuery UI and modern Vue UI" data-scrubber-input>
+      </div>`;
+    case 'migration':
+      return `<div class="migration" aria-hidden="true">
+        <div class="mig-clock">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><line class="hand hour" x1="50" y1="50" x2="50" y2="28"/><line class="hand minute" x1="50" y1="50" x2="50" y2="20"/></svg>
+          <span>07:58 → 17:02</span>
+        </div>
+        <div class="mig-arrow">⇢</div>
+        <div class="mig-racks">
+          <div class="rack"><i></i><i></i><i></i></div>
+          <div class="rack"><i></i><i></i><i></i></div>
+          <div class="rack"><i></i><i></i><i></i></div>
+        </div>
+      </div>`;
+    case 'colour':
+      return `<div class="colour-picker" data-colour-picker>
+        <div class="colour-swatch" data-colour-swatch></div>
+        <div class="colour-sliders">
+          <label><span>H</span><input type="range" min="0" max="360" value="84" data-hsl="h" aria-label="Hue"></label>
+          <label><span>S</span><input type="range" min="0" max="100" value="100" data-hsl="s" aria-label="Saturation"></label>
+          <label><span>L</span><input type="range" min="0" max="100" value="62" data-hsl="l" aria-label="Lightness"></label>
+        </div>
+        <output class="colour-readout"><span data-colour-hsl>hsl(84 100% 62%)</span><span data-colour-rgb>rgb(172, 255, 61)</span></output>
+        <button type="button" class="colour-apply" data-colour-apply>use as accent</button>
+      </div>`;
+    case 'community':
+      return `<div class="community-blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="community-caption">learn · build · share</span>`;
+    default:
+      return '';
+  }
+}
 
 export function renderProjects(): void {
   const projectList = document.querySelector('#project-list');
@@ -8,11 +89,63 @@ export function renderProjects(): void {
     card.className = 'project-card';
     card.innerHTML = `
       <div class="project-meta"><span>${project.pr}</span><h3>${project.title}</h3><p>${project.text}</p><div class="stack">${project.stack.map((s) => `<i>${s}</i>`).join('')}</div></div>
-      <div class="project-visual"><img class="project-photo" src="${project.photo}" alt="" loading="lazy"><div class="data-grid"></div>
-        ${project.visual === 'flight' ? '<svg class="route-svg" viewBox="0 0 500 300"><path d="M70 220 C170 40 340 40 430 200"/><circle cx="70" cy="220" r="5"/><circle cx="430" cy="200" r="5"/></svg>' : ''}
+      <div class="project-visual visual-${project.visual}">${projectPicture(project)}<div class="data-grid"></div>
+        ${projectVisual(project.visual)}
         <span class="visual-label">${project.org}</span>
       </div>`;
     projectList.appendChild(card);
+  });
+}
+
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  const sat = s / 100;
+  const light = l / 100;
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = sat * Math.min(light, 1 - light);
+  const f = (n: number) => light - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+}
+
+export function initProjectVisuals(): void {
+  document.querySelectorAll<HTMLElement>('[data-colour-picker]').forEach((picker) => {
+    const swatch = picker.querySelector<HTMLElement>('[data-colour-swatch]');
+    const hslOut = picker.querySelector<HTMLElement>('[data-colour-hsl]');
+    const rgbOut = picker.querySelector<HTMLElement>('[data-colour-rgb]');
+    const apply = picker.querySelector<HTMLButtonElement>('[data-colour-apply]');
+    const inputs = {
+      h: picker.querySelector<HTMLInputElement>('[data-hsl="h"]')!,
+      s: picker.querySelector<HTMLInputElement>('[data-hsl="s"]')!,
+      l: picker.querySelector<HTMLInputElement>('[data-hsl="l"]')!
+    };
+    const sync = () => {
+      const h = Number(inputs.h.value);
+      const s = Number(inputs.s.value);
+      const l = Number(inputs.l.value);
+      const [r, g, b] = hslToRgb(h, s, l);
+      const css = `hsl(${h} ${s}% ${l}%)`;
+      if (swatch) swatch.style.background = css;
+      if (hslOut) hslOut.textContent = css;
+      if (rgbOut) rgbOut.textContent = `rgb(${r}, ${g}, ${b})`;
+      picker.dataset.rgb = `${r}, ${g}, ${b}`;
+    };
+    Object.values(inputs).forEach((input) => input.addEventListener('input', sync));
+    apply?.addEventListener('click', () => {
+      document.documentElement.style.setProperty('--lime', `rgb(${picker.dataset.rgb ?? '201, 255, 61'})`);
+      apply.textContent = 'accent set ✓';
+      setTimeout(() => { apply.textContent = 'use as accent'; }, 1400);
+    });
+    sync();
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-scrubber]').forEach((scrubber) => {
+    const input = scrubber.querySelector<HTMLInputElement>('[data-scrubber-input]');
+    if (!input) return;
+    const sync = () => {
+      scrubber.style.setProperty('--scrub', `${input.value}%`);
+      input.setAttribute('aria-valuetext', `${input.value}% legacy jQuery, ${100 - Number(input.value)}% modern Vue`);
+    };
+    input.addEventListener('input', sync);
+    sync();
   });
 }
 

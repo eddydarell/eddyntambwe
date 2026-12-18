@@ -1,39 +1,35 @@
 import { career, skills, projects } from '../data';
+import { applyTheme } from './theme';
+import {
+  buildFs,
+  completeInput,
+  escapeHtml,
+  parseCommand,
+  resolveDir,
+  resolvePath,
+  splitPath,
+  type FsDir
+} from './terminal-core';
 
-type FsFile = { type: 'file'; content: string; size: number };
-type FsDir = { type: 'dir'; children: Record<string, FsNode> };
-type FsNode = FsFile | FsDir;
+const fs = buildFs(career, skills, projects);
+const HISTORY_KEY = 'eddy-terminal-history';
 
-function file(content: string): FsFile {
-  return { type: 'file', content, size: content.length };
+function loadHistory(): string[] {
+  try {
+    const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
+    return Array.isArray(stored) ? stored.filter((entry): entry is string => typeof entry === 'string').slice(-100) : [];
+  } catch {
+    return [];
+  }
 }
 
-function dir(children: Record<string, FsNode>): FsDir {
-  return { type: 'dir', children };
+function saveHistory(history: string[]) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-100)));
+  } catch {
+    // Storage may be unavailable in private mode; history still works in-memory.
+  }
 }
-
-function buildFs(): FsDir {
-  const projectFiles: Record<string, FsNode> = {};
-  projects.forEach((p) => {
-    const name = `${p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`;
-    projectFiles[name] = file(`# ${p.title}\n${p.org}\n\n${p.text}\n\nstack: ${p.stack.join(', ')}`);
-  });
-
-  return dir({
-    'README.md': file(
-      "Eddy Ntambwe — senior software engineer.\n\nRun 'cat career.log', 'ls projects', or 'neofetch' to explore.\nType 'help' for the full command list."
-    ),
-    'career.log': file(career.map((c) => `${c.hash}  ${c.year.padEnd(10)}  ${c.org} — ${c.title}`).join('\n')),
-    'skills.json': file(JSON.stringify(skills.map((s) => s.label))),
-    'resume.pdf': file('[binary file — try: sudo hire-me]'),
-    'secrets.txt': file(
-      "you found it.\n\nhints:\n- try the konami code: ↑ ↑ ↓ ↓ ← → ← → b a\n- try 'theme light'\n- click the footer moon three times"
-    ),
-    projects: dir(projectFiles)
-  });
-}
-
-const fs = buildFs();
 
 export function initTerminal(): void {
   const terminal = document.querySelector('#terminal-panel') as HTMLElement;
@@ -42,18 +38,8 @@ export function initTerminal(): void {
   if (!terminal || !input || !output) return;
 
   let cwd: string[] = [];
-  const history: string[] = [];
-  let historyIndex = -1;
-
-  function resolveDir(path: string[]): FsDir {
-    let node: FsNode = fs;
-    for (const part of path) {
-      if (node.type === 'dir' && node.children[part] && node.children[part].type === 'dir') {
-        node = node.children[part];
-      }
-    }
-    return node as FsDir;
-  }
+  const history = loadHistory();
+  let historyIndex = history.length;
 
   function promptPath(): string {
     return `~${cwd.length ? '/' + cwd.join('/') : ''}`;
@@ -95,10 +81,10 @@ export function initTerminal(): void {
   });
 
   function print(html: string, cls = '') {
-    const p = document.createElement('p');
-    if (cls) p.className = cls;
-    p.innerHTML = html;
-    output.appendChild(p);
+    const line = document.createElement('p');
+    if (cls) line.className = cls;
+    line.innerHTML = html;
+    output.appendChild(line);
     output.scrollTop = output.scrollHeight;
   }
 
@@ -106,7 +92,7 @@ export function initTerminal(): void {
     const table = document.createElement('table');
     rows.forEach((row) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td class="dim">${row.perm}</td><td>${row.size}</td><td class="dim">${row.date}</td><td class="${row.isDir ? 'name dir' : 'name'}">${row.name}${row.isDir ? '/' : ''}</td>`;
+      tr.innerHTML = `<td class="dim">${row.perm}</td><td>${row.size}</td><td class="dim">${row.date}</td><td class="${row.isDir ? 'name dir' : 'name'}">${escapeHtml(row.name)}${row.isDir ? '/' : ''}</td>`;
       table.appendChild(tr);
     });
     output.appendChild(table);
@@ -134,13 +120,14 @@ export function initTerminal(): void {
     );
   }
 
-  function ls(args: string[]) {
+  function listDir(target: string, args: string[]) {
     const long = args.includes('-la') || args.includes('-l') || args.includes('-a');
-    const target = resolveDir(cwd);
-    const entries = Object.entries(target.children);
+    const dir: FsDir | null = resolveDir(fs, cwd, target || '.');
+    if (!dir) { print(`ls: ${escapeHtml(target)}: No such file or directory`, 'err'); return; }
+    const entries = Object.entries(dir.children);
     if (!entries.length) { print('<span class="dim">(empty)</span>'); return; }
     if (!long) {
-      print(entries.map(([name, node]) => (node.type === 'dir' ? `<b>${name}/</b>` : name)).join('&nbsp;&nbsp;&nbsp;'));
+      print(entries.map(([name, node]) => (node.type === 'dir' ? `<b>${escapeHtml(name)}/</b>` : escapeHtml(name))).join('&nbsp;&nbsp;&nbsp;'));
       return;
     }
     printTable(entries.map(([name, node], i) => ({
@@ -152,79 +139,82 @@ export function initTerminal(): void {
     })));
   }
 
-  function cat(args: string[]) {
-    if (!args[0]) { print('usage: cat &lt;file&gt;', 'err'); return; }
-    const target = resolveDir(cwd);
-    const node = target.children[args[0]];
-    if (!node) { print(`cat: ${args[0]}: No such file or directory`, 'err'); return; }
-    if (node.type === 'dir') { print(`cat: ${args[0]}: Is a directory`, 'err'); return; }
-    print(node.content.replace(/\n/g, '<br>'));
+  function catFile(target: string) {
+    if (!target) { print('usage: cat &lt;file&gt;', 'err'); return; }
+    const node = resolvePath(fs, cwd, target);
+    if (!node) { print(`cat: ${escapeHtml(target)}: No such file or directory`, 'err'); return; }
+    if (node.type === 'dir') { print(`cat: ${escapeHtml(target)}: Is a directory`, 'err'); return; }
+    print(escapeHtml(node.content).replace(/\n/g, '<br>'));
   }
 
-  function cd(args: string[]) {
-    const target = args[0];
+  function changeDir(target: string) {
     if (!target || target === '~') { cwd = []; return; }
-    if (target === '..') { cwd.pop(); return; }
-    const dirNode = resolveDir(cwd);
-    const next = dirNode.children[target];
-    if (!next || next.type !== 'dir') { print(`cd: ${target}: No such directory`, 'err'); return; }
-    cwd.push(target);
-  }
-
-  const root = document.documentElement;
-  function setTheme(mode: 'light' | 'dark') {
-    root.dataset.theme = mode;
-    localStorage.setItem('eddy-theme', mode);
+    const node = resolvePath(fs, cwd, target);
+    if (!node || node.type !== 'dir') { print(`cd: ${escapeHtml(target)}: No such directory`, 'err'); return; }
+    cwd = splitPath(cwd, target);
   }
 
   const commands: Record<string, (args: string[]) => void> = {
     help: () => print(
       '<b>help</b>  ls [-la]  cd &lt;dir&gt;  cat &lt;file&gt;  pwd  whoami  echo  date  history  neofetch<br>' +
-      '<b>git log</b>  open &lt;section&gt;  theme light|dark  lang &lt;code&gt;  accent &lt;hex&gt;  sudo hire-me  clear  exit'
+      '<b>git log</b>  open &lt;section&gt;  theme light|dark  lang &lt;code&gt;  accent &lt;hex&gt;  sudo hire-me  clear  exit<br>' +
+      'Tab completes commands and paths. ↑/↓ recalls history.'
     ),
     whoami: () => print('eddy ntambwe / senior software engineer / gothenburg, sweden'),
     pwd: () => print(promptPath()),
-    ls,
-    cat,
-    cd,
-    echo: (args) => print(args.join(' ')),
+    ls: (args) => {
+      const flags = args.filter((arg) => arg.startsWith('-'));
+      const target = args.find((arg) => !arg.startsWith('-')) ?? '';
+      listDir(target, flags);
+    },
+    cat: (args) => catFile(args[0] ?? ''),
+    cd: (args) => changeDir(args[0] ?? ''),
+    echo: (args) => print(escapeHtml(args.join(' '))),
     date: () => print(new Date().toString()),
-    history: () => print(history.map((h, i) => `${i + 1}  ${h}`).join('<br>') || '<span class="dim">(empty)</span>'),
+    history: () => print(history.map((entry, i) => `${i + 1}  ${escapeHtml(entry)}`).join('<br>') || '<span class="dim">(empty)</span>'),
     neofetch,
     git: (args) => {
-      if (args[0] === 'log') print(career.map((c) => `<b>${c.hash}</b> ${c.org} — ${c.title}`).join('<br>'));
+      if (args[0] === 'log') print(career.map((entry) => `<b>${entry.hash}</b> ${entry.org} — ${entry.title}`).join('<br>'));
       else print('usage: git log', 'err');
     },
-    open: (args) => { document.querySelector(`#${args[0]}`)?.scrollIntoView({ behavior: 'smooth' }); },
+    open: (args) => {
+      const section = args[0] ? document.getElementById(args[0]) : null;
+      if (!section) { print(`open: unknown section '${escapeHtml(args[0] ?? '')}'. Try: hero, career, skills, projects, writing, contact`, 'err'); return; }
+      section.scrollIntoView({ behavior: 'smooth' });
+    },
     theme: (args) => {
-      if (args[0] === 'light' || args[0] === 'dark') setTheme(args[0]);
+      if (args[0] === 'light' || args[0] === 'dark') applyTheme(args[0]);
       else print('usage: theme light | dark', 'err');
     },
-    lang: (args) => print(`locale easter egg: ${args[0] || 'en'}`),
-    accent: (args) => { if (args[0]) root.style.setProperty('--lime', args[0]); },
+    lang: (args) => print(`locale easter egg: ${escapeHtml(args[0] || 'en')}`),
+    accent: (args) => {
+      if (args[0] && CSS.supports('color', args[0])) document.documentElement.style.setProperty('--lime', args[0]);
+      else print('usage: accent &lt;css-color&gt;', 'err');
+    },
     sudo: (args) => {
-      if (args.join(' ') === 'hire-me') document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+      if (args.join(' ') === 'hire-me') document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
       else print('Permission granted. But this terminal has no root.', 'err');
     },
-    man: (args) => print(args[0] ? `No manual entry for ${args[0]}. This isn't a real shell.` : 'usage: man &lt;command&gt;'),
+    man: (args) => print(args[0] ? `No manual entry for ${escapeHtml(args[0])}. This isn't a real shell.` : 'usage: man &lt;command&gt;'),
     clear: () => { output.innerHTML = ''; },
     exit: () => closeTerminal()
   };
 
   print("Welcome to eddy/main. Type <b>help</b> to list commands, or <b>neofetch</b> for the stats.");
 
-  const form = document.querySelector('#terminal-form') as HTMLFormElement;
-  form.addEventListener('submit', (e) => {
+  const form = document.querySelector('#terminal-form') as HTMLFormElement | null;
+  form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const raw = input.value.trim();
-    if (!raw) return;
-    history.push(raw);
+    const parsed = parseCommand(input.value);
+    if (!parsed) return;
+    history.push(parsed.raw);
+    if (history.length > 100) history.splice(0, history.length - 100);
+    saveHistory(history);
     historyIndex = history.length;
-    print(`<span>${promptPath()} $</span> ${raw}`);
-    const [command, ...args] = raw.split(/\s+/);
-    const handler = commands[command.toLowerCase()];
-    if (handler) handler(args);
-    else print(`command not found: ${raw}. Try <b>help</b>.`, 'err');
+    print(`<span>${promptPath()} $</span> ${escapeHtml(parsed.raw)}`);
+    const handler = commands[parsed.command];
+    if (handler) handler(parsed.args);
+    else print(`command not found: ${escapeHtml(parsed.raw)}. Try <b>help</b>.`, 'err');
     input.value = '';
   });
 
@@ -236,6 +226,13 @@ export function initTerminal(): void {
       e.preventDefault();
       if (historyIndex < history.length - 1) { historyIndex++; input.value = history[historyIndex] ?? ''; }
       else { historyIndex = history.length; input.value = ''; }
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const completion = completeInput(input.value, fs, cwd, Object.keys(commands));
+      input.value = completion.value;
+      if (completion.candidates.length > 1) {
+        print(`<span class="dim">${completion.candidates.map(escapeHtml).join('&nbsp;&nbsp;')}</span>`);
+      }
     }
   });
 }

@@ -11,7 +11,7 @@ const BOOT_LINES = [
   '[    1.618220] Reached target graphical.target'
 ];
 
-const ASSET_URLS = ['/images/code.jpeg', '/images/server.jpeg', '/images/machinery.jpeg', '/images/extracted-1.png'];
+const ASSET_URLS = ['/images/code-1600.avif', '/images/server-1600.avif', '/images/machinery-1600.avif', '/images/extracted-1.webp'];
 
 export interface BootHandle {
   finished: Promise<void>;

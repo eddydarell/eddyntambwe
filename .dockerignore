@@ -2,7 +2,6 @@
 .gitignore
 node_modules
 dist
-scripts
 *.md
 !README.md
 .env

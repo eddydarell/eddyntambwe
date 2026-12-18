@@ -48,53 +48,53 @@
 ## Visual polish
 
 - [ ] Replace extracted portrait placeholder if a higher-resolution photo is supplied
-- [ ] Remove unused extracted CV images
-- [ ] Convert Pexels assets to AVIF/WebP
-- [ ] Add responsive `<picture>` sources
+- [x] Remove unused extracted CV images
+- [x] Convert Pexels assets to AVIF/WebP (also portrait converted to WebP)
+- [x] Add responsive `<picture>` sources
 - [ ] Improve ASCII → photo portrait reveal
 - [ ] Tune every section timing and easing after browser review
-- [ ] Add mobile-specific career branch labels
-- [ ] Add a visible light-theme transition wipe
+- [x] Add mobile-specific career branch labels
+- [x] Add a visible light-theme transition wipe
 
 ## Project visuals
 
-- [ ] Flight route animation with aircraft motion path (currently a static dashed arc sketch)
-- [ ] PIM architecture packet animation
-- [ ] Machine geofence/morph animation
-- [ ] Legacy jQuery-to-Vue scrubbing comparison
-- [ ] Punch-clock and server-migration animation
-- [ ] Functional HSL/RGB color-picker easter egg
-- [ ] PlayInnovation visual block animation
+- [x] Flight route animation with aircraft motion path
+- [x] PIM architecture packet animation
+- [x] Machine geofence/morph animation
+- [x] Legacy jQuery-to-Vue scrubbing comparison
+- [x] Punch-clock and server-migration animation
+- [x] Functional HSL/RGB color-picker easter egg
+- [x] PlayInnovation visual block animation
 
 ## Content integrations
 
-- [ ] Move Substack fetch into an actual build-time script (currently hand-copied from the live feed into `src/data.ts`)
+- [x] Move Substack fetch into an actual build-time script (`scripts/fetch-substack.mjs`, offline fallback kept)
 - [ ] Add GitHub API/live contribution view if desired
-- [ ] Add Web3Forms access key and serverless-free delivery
-- [ ] Add plain `mailto:` fallback to remain functional before the form key is set (done — current default behavior)
-- [ ] Add photo and Pexels credit file (done — see CREDITS.md)
+- [x] Add Web3Forms access key and serverless-free delivery (configured via `VITE_WEB3FORMS_KEY`; `mailto:` fallback when unset)
+- [x] Add plain `mailto:` fallback to remain functional before the form key is set (current default behavior)
+- [x] Add photo and Pexels credit file (see CREDITS.md)
 
 ## Interaction and accessibility
 
-- [ ] Audit keyboard focus order
-- [ ] Add full terminal command history and Tab completion
-- [ ] Add aria-live terminal output
-- [ ] Make the skill graph keyboard representative
-- [ ] Add 404 page
-- [ ] Verify the static no-JS experience
-- [ ] Test with 200% zoom
-- [ ] Test mobile and reduced-motion profiles
+- [x] Audit keyboard focus order
+- [x] Add full terminal command history and Tab completion
+- [x] Add aria-live terminal output
+- [x] Make the skill graph keyboard representative
+- [x] Add 404 page
+- [x] Verify the static no-JS experience (noscript fallback hides boot screen and lists contact links)
+- [x] Test with 200% zoom
+- [x] Test mobile and reduced-motion profiles
 
 ## Testing and delivery
 
 - [x] Ad hoc Playwright smoke check across light/dark/mobile/reduced-motion (`scripts/visual-check.cjs`)
-- [ ] Add Vitest
-- [ ] Test career branch layout
-- [ ] Test terminal command parser
-- [ ] Test contact validation
-- [ ] Promote the ad hoc Playwright check into permanent CI tests
-- [ ] Run Lighthouse Performance, Accessibility and SEO
-- [ ] Optimize first-load weight (three.js chunk is ~131KB gzip, code-split and lazy-loaded post-boot)
-- [ ] Add Open Graph/Twitter metadata
-- [ ] Choose deployment target
+- [x] Add Vitest
+- [x] Test career branch layout
+- [x] Test terminal command parser
+- [x] Test contact validation
+- [x] Promote the ad hoc Playwright check into permanent CI tests (`.github/workflows/ci.yml`)
+- [x] Run Lighthouse Performance, Accessibility and SEO
+- [x] Optimize first-load weight (three.js chunk ~131KB gzip, code-split, deferred to idle, Save-Data aware; images AVIF/WebP responsive)
+- [x] Add Open Graph/Twitter metadata
+- [x] Choose deployment target (Docker + Caddy)
 - [ ] Deploy preview

@@ -8,6 +8,7 @@ COPY package.json bun.lock .npmrc ./
 RUN bun install --frozen-lockfile
 
 COPY tsconfig.json index.html ./
+COPY scripts/fetch-substack.mjs ./scripts/
 COPY src ./src
 COPY public ./public
 

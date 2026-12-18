@@ -1,6 +1,7 @@
 import { animate } from 'animejs';
 import { career, type CareerEntry } from '../data';
 import { iconMarkup } from '../icons';
+import { laneX as computeLaneX } from './career-layout';
 
 const LANE_COLOR_VARS = ['--lime', '--coral', '--blue'];
 
@@ -70,9 +71,7 @@ export function initCareer(): void {
   }
 
   function laneX(lane: number): number {
-    const width = col.clientWidth;
-    const fractions = [0.3, 0.56, 0.82];
-    return width * (fractions[lane] ?? 0.82);
+    return computeLaneX(col.clientWidth, lane);
   }
 
   function revealProgress(): number {
@@ -161,6 +160,30 @@ export function initCareer(): void {
     });
 
     ctx.restore();
+
+    // Compact viewports have no room for horizontal labels beside lanes,
+    // so label each branch lane once at the top of the graph gutter.
+    if (col.clientWidth <= 100) {
+      const laneLabels = new Map<number, string>();
+      career.forEach((item) => {
+        if (item.lane > 0 && !laneLabels.has(item.lane)) {
+          laneLabels.set(item.lane, item.branch.split('/')[0]);
+        }
+      });
+      ctx.save();
+      ctx.font = '8px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      laneLabels.forEach((label, lane) => {
+        ctx.save();
+        ctx.translate(laneX(lane), 12);
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = colors[lane] ?? colors[1];
+        ctx.fillText(label, 0, 0);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
   }
 
   let rafId = 0;
