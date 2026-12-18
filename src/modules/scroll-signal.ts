@@ -106,24 +106,30 @@ export function initScrollSignal(): void {
     const rects = sections.map((section) => section.getBoundingClientRect());
     let next = 0;
     rects.forEach((rect, i) => { if (rect.top <= height * .38) next = i; });
+
+    if (next !== current) {
+      if (current >= 0) sections[current].removeAttribute('data-signal-active');
+      sections[next].setAttribute('data-signal-active', '');
+      label.textContent = `${String(next).padStart(2, '0')} / ${labels[next] ?? 'section'}`;
+      marker.dataset.section = sections[next].id || labels[next] || String(next);
+      const path = shapePath(silhouettes[next % silhouettes.length]);
+      morph?.pause();
+      if (motionQuery.matches || current === -1) shape.setAttribute('d', path);
+      else morph = animate(shape, { d: path, duration: 720, ease: 'inOut(3)' });
+      if (current !== -1) touchSection(sections[next], anchors[next]);
+      current = next;
+    }
+
     const anchorTop = anchors[next].getBoundingClientRect().top + anchors[next].offsetHeight / 2;
+    // Keep the section label visible under the glyph and stack the docked menu below it.
+    const labelHeight = label.offsetHeight;
+    const menuTop = 44 + labelHeight + 10;
+    marker.style.setProperty('--signal-menu-top', `${menuTop}px`);
     const dockHeight = marker.querySelector<HTMLElement>('.signal-navigation')?.offsetHeight ?? 0;
-    const y = Math.max(80, Math.min(height * .38, anchorTop, height - dockHeight - 70));
+    const y = Math.max(80, Math.min(height * .38, anchorTop, height - (menuTop + dockHeight) - 20));
     marker.style.transform = `translate3d(0, ${y}px, 0)`;
     const sectionProgress = Math.max(0, Math.min(1, (height * .38 - rects[next].top) / rects[next].height));
     marker.style.setProperty('--thread-length', `${28 + sectionProgress * 50}px`);
-
-    if (next === current) return;
-    if (current >= 0) sections[current].removeAttribute('data-signal-active');
-    sections[next].setAttribute('data-signal-active', '');
-    label.textContent = `${String(next).padStart(2, '0')} / ${labels[next] ?? 'section'}`;
-    marker.dataset.section = sections[next].id || labels[next] || String(next);
-    const path = shapePath(silhouettes[next % silhouettes.length]);
-    morph?.pause();
-    if (motionQuery.matches || current === -1) shape.setAttribute('d', path);
-    else morph = animate(shape, { d: path, duration: 720, ease: 'inOut(3)' });
-    if (current !== -1) touchSection(sections[next], anchors[next]);
-    current = next;
   }
 
   function requestUpdate() {

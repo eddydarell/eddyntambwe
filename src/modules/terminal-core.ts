@@ -40,7 +40,7 @@ export function buildFs(career: CareerEntry[], skills: SkillNode[], projects: Pr
     'skills.json': file(JSON.stringify(skills.map((skill) => skill.label))),
     'resume.pdf': file('[binary file — try: sudo hire-me]'),
     'secrets.txt': file(
-      "you found it.\n\nhints:\n- konami code: ↑ ↑ ↓ ↓ ← → ← → b a\n- try 'theme light'\n- click the footer moon three times"
+      "you found it.\n\nhints:\n- konami code: ↑ ↑ ↓ ↓ ← → ← → b a\n- try 'theme light'\n- click the footer moon to toggle the theme"
     ),
     projects: dir(projectFiles)
   });

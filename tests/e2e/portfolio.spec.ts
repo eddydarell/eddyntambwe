@@ -97,13 +97,48 @@ test.describe('portfolio', () => {
     await expect(page.locator('.form-status')).toContainText('opening mail merge', { timeout: 5_000 });
   });
 
-  test('theme footer easter egg toggles theme and persists', async ({ page }) => {
+  test('theme footer button toggles theme on the first click and persists', async ({ page }) => {
     await waitForApp(page);
     const before = await page.locator('html').getAttribute('data-theme');
-    for (let i = 0; i < 3; i++) await page.locator('#theme-easter').click();
+    await page.locator('#theme-easter').click();
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', before ?? '');
     const after = await page.locator('html').getAttribute('data-theme');
     expect(await page.evaluate(() => localStorage.getItem('eddy-theme'))).toBe(after);
+    await page.locator('#theme-easter').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', before ?? '');
+  });
+
+  test('docked navigation aligns with the brand and stacks below the section label', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await waitForApp(page);
+    await page.locator('#career').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(900);
+    await expect(page.locator('.scroll-signal')).toHaveAttribute('data-menu-docked', '');
+    const layout = await page.evaluate(() => {
+      const centerX = (selector: string) => {
+        const rect = document.querySelector(selector)!.getBoundingClientRect();
+        return rect.left + rect.width / 2;
+      };
+      const label = document.querySelector<HTMLElement>('.signal-label')!;
+      const nav = document.querySelector<HTMLElement>('.signal-navigation')!;
+      const link = nav.querySelector<HTMLAnchorElement>('a')!;
+      return {
+        brandX: centerX('.brand span'),
+        glyphX: centerX('.signal-glyph'),
+        menuX: centerX('.signal-navigation'),
+        labelVisible: getComputedStyle(label).display !== 'none' && label.offsetHeight > 0,
+        labelBottom: label.getBoundingClientRect().bottom,
+        menuTop: nav.getBoundingClientRect().top,
+        linkJustify: getComputedStyle(link).justifyContent,
+        linkTextAlign: getComputedStyle(link).textAlign
+      };
+    });
+    expect(Math.abs(layout.brandX - layout.glyphX)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(layout.menuX - layout.glyphX)).toBeLessThanOrEqual(1.5);
+    expect(layout.labelVisible).toBe(true);
+    expect(layout.menuTop).toBeGreaterThanOrEqual(layout.labelBottom);
+    expect(['flex-end', 'flow-end']).toContain(layout.linkJustify);
+    expect(layout.linkTextAlign).toBe('right');
   });
 
   test('project visuals are interactive', async ({ page }) => {
@@ -127,6 +162,15 @@ test.describe('portfolio', () => {
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
     expect(await scrubber.evaluate((el) => el.style.getPropertyValue('--scrub'))).toBe('25%');
+
+    const flight = page.locator('.visual-flight');
+    await flight.scrollIntoViewIfNeeded();
+    const plane = flight.locator('.flight-plane');
+    await expect.poll(async () => plane.evaluate((el) => el.style.transform)).toMatch(/translate\(.+rotate\(/);
+    const firstTransform = await plane.evaluate((el) => el.style.transform);
+    await page.waitForTimeout(350);
+    const nextTransform = await plane.evaluate((el) => el.style.transform);
+    expect(nextTransform).not.toBe(firstTransform);
   });
 
   test('skill orbit supports arrow-key navigation', async ({ page }) => {

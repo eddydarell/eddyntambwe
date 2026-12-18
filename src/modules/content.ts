@@ -1,3 +1,4 @@
+import { animate, svg } from 'animejs';
 import { projects, articles, type Project } from '../data';
 
 function projectPicture(project: Project): string {
@@ -21,7 +22,7 @@ function projectVisual(visual: string): string {
         <path class="route-track" d="M70 220 C170 40 340 40 430 200"/>
         <circle class="route-point" cx="70" cy="220" r="5"/>
         <circle class="route-point" cx="430" cy="200" r="5"/>
-        <g class="flight-plane"><rect x="-18" y="-18" width="36" height="36" fill="var(--lime)" mask="url(#plane-mask)"/></g>
+        <g class="flight-plane"><rect x="-18" y="-18" width="36" height="36" fill="var(--lime)" mask="url(#plane-mask)" transform="rotate(45)"/></g>
       </svg>`;
     case 'pim':
       return `<div class="pim-diagram" aria-hidden="true">
@@ -156,6 +157,35 @@ export function initProjectVisuals(): void {
     };
     input.addEventListener('input', sync);
     sync();
+  });
+
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('.visual-flight').forEach((visual) => {
+    const route = visual.querySelector<SVGPathElement>('.route-track');
+    const plane = visual.querySelector<SVGGElement>('.flight-plane');
+    if (!route || !plane) return;
+    const motionPath = svg.createMotionPath(route);
+    if (!motionPath) return;
+    if (motionQuery.matches) {
+      const total = route.getTotalLength();
+      const point = route.getPointAtLength(total * 0.32);
+      const ahead = route.getPointAtLength(Math.min(total, total * 0.32 + 2));
+      const angle = Math.atan2(ahead.y - point.y, ahead.x - point.x) * 180 / Math.PI;
+      plane.style.transform = `translate(${point.x}px, ${point.y}px) rotate(${angle}deg)`;
+      return;
+    }
+    const animation = animate(plane, {
+      translateX: motionPath.translateX,
+      translateY: motionPath.translateY,
+      rotate: motionPath.rotate,
+      duration: 6000,
+      loop: true,
+      ease: 'linear'
+    });
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) animation.play();
+      else animation.pause();
+    }, { threshold: 0 }).observe(visual);
   });
 }
 

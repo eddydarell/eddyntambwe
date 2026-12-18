@@ -59,7 +59,7 @@ export const career: CareerEntry[] = [
     stack: ['vue', 'typescript', 'kubernetes']
   },
   {
-    id: 'heypim', year: '2024—2025', hash: '2ce42a', org: 'HeyPIM', branch: 'side/heypim', lane: 2, branchFrom: 6, mergeInto: 8,
+    id: 'heypim', year: '2024—now', hash: '2ce42a', org: 'HeyPIM', branch: 'side/heypim', lane: 2, branchFrom: 6,
     title: 'Lead Engineer & Architect',
     text: 'Sole architect and developer of HeyPIM, a multi-tenant product information management platform for makers and wholesalers — ingesting, enriching, searching and distributing product data across channels with open-source microservices and AI/RAG tooling.',
     stack: ['bun', 'deno', 'vue', 'postgresql', 'redis', 'nats']

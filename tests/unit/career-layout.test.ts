@@ -45,7 +45,9 @@ describe('career branch layout', () => {
     expect(index('capgemini')).toBeGreaterThan(index('solidx'));
     expect(heypim.org).toBe('HeyPIM');
     expect(heypim.branchFrom).toBe(index('solidx'));
-    expect(heypim.mergeInto).toBe(capgemini ? index('capgemini') : -1);
+    expect(heypim.mergeInto).toBeUndefined();
+    expect(heypim.year).toContain('now');
+    expect(capgemini.lane).toBe(0);
   });
 
   it('flags invalid graph references', () => {
