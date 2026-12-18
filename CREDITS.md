@@ -8,6 +8,10 @@ Pexels free stock photos are stored locally in `public/images/`.
 - Server room / racks: Pexels photo 325229 — https://www.pexels.com/photo/325229/
 - Construction machinery: Pexels photo 12153082 — https://www.pexels.com/photo/12153082/
 
+## Icons
+
+- Plane and excavator animation icons: [SVG Repo](https://www.svgrepo.com/) (`public/plane-svgrepo-com.svg`, `public/construction-machine-excavator-svgrepo-com.svg`)
+
 Pexels licenses permit reuse, modification and commercial use. Attribution is appreciated but not required.
 
 ## Personal portrait

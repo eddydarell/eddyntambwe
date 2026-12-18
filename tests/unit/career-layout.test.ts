@@ -27,6 +27,27 @@ describe('career branch layout', () => {
     expect(career.some((entry) => entry.lane === 2)).toBe(true);
   });
 
+  it('models Annevo and SolidX as main tenure with Jeppesen/Boeing as a feature branch', () => {
+    const index = (id: string) => career.findIndex((entry) => entry.id === id);
+    const annevo = career[index('annevo')];
+    const solidx = career[index('solidx')];
+    const jeppesen = career[index('jeppesen')];
+    const heypim = career[index('heypim')];
+    const capgemini = career[index('capgemini')];
+    expect(annevo.branch).toBe('main');
+    expect(annevo.lane).toBe(0);
+    expect(solidx.branch).toBe('main');
+    expect(solidx.lane).toBe(0);
+    expect(jeppesen.branch).toBe('feature/flight-planning');
+    expect(jeppesen.branchFrom).toBe(index('annevo'));
+    expect(jeppesen.mergeInto).toBe(index('capgemini'));
+    expect(index('solidx')).toBeGreaterThan(index('annevo'));
+    expect(index('capgemini')).toBeGreaterThan(index('solidx'));
+    expect(heypim.org).toBe('HeyPIM');
+    expect(heypim.branchFrom).toBe(index('solidx'));
+    expect(heypim.mergeInto).toBe(capgemini ? index('capgemini') : -1);
+  });
+
   it('flags invalid graph references', () => {
     const broken = [
       { ...career[0], branchFrom: 0 },

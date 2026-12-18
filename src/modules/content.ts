@@ -13,26 +13,36 @@ function projectVisual(visual: string): string {
   switch (visual) {
     case 'flight':
       return `<svg class="route-svg" viewBox="0 0 500 300" aria-hidden="true">
+        <defs>
+          <mask id="plane-mask" maskUnits="userSpaceOnUse" x="-18" y="-18" width="36" height="36">
+            <image href="/plane-svgrepo-com.svg" x="-18" y="-18" width="36" height="36" style="filter: brightness(0) invert(1)"/>
+          </mask>
+        </defs>
         <path class="route-track" d="M70 220 C170 40 340 40 430 200"/>
         <circle class="route-point" cx="70" cy="220" r="5"/>
         <circle class="route-point" cx="430" cy="200" r="5"/>
-        <g class="flight-plane"><path d="M0 -9 L2 -2 L10 2 L2 2 L0 9 L-1 4 L-8 4 L-2 1 Z"/></g>
+        <g class="flight-plane"><rect x="-18" y="-18" width="36" height="36" fill="var(--lime)" mask="url(#plane-mask)"/></g>
       </svg>`;
     case 'pim':
       return `<div class="pim-diagram" aria-hidden="true">
-        <span class="pim-node">Vue UI</span>
-        <span class="pim-node">Bun API</span>
-        <span class="pim-node">Kafka</span>
-        <span class="pim-node">Qdrant</span>
-        <span class="pim-node">Postgres</span>
+        <span class="pim-node">Vue PWA</span>
+        <span class="pim-node">Bun + Elysia</span>
+        <span class="pim-node">NATS</span>
+        <span class="pim-node">Meilisearch</span>
+        <span class="pim-node">PostgreSQL</span>
         <span class="pim-node">Keycloak</span>
         <i class="pim-packet p1"></i><i class="pim-packet p2"></i><i class="pim-packet p3"></i>
       </div>`;
     case 'fencing':
       return `<svg class="fence-svg" viewBox="0 0 500 300" aria-hidden="true">
+        <defs>
+          <mask id="excavator-mask" maskUnits="userSpaceOnUse" x="-24" y="-24" width="48" height="48">
+            <image href="/construction-machine-excavator-svgrepo-com.svg" x="-24" y="-24" width="48" height="48" style="filter: brightness(0) invert(1)"/>
+          </mask>
+        </defs>
         <polygon class="fence-zone" points="105,75 390,55 438,200 235,258 72,180"/>
         <polygon class="fence-zone fence-inner" points="150,100 355,88 392,188 238,226 118,172"/>
-        <g class="fence-machine"><rect x="-16" y="-10" width="32" height="20" rx="3"/><circle cx="-8" cy="11" r="4"/><circle cx="8" cy="11" r="4"/><path d="M-4 -10 L2 -19 L8 -10"/></g>
+        <g class="fence-machine"><rect x="-24" y="-24" width="48" height="48" fill="var(--coral)" mask="url(#excavator-mask)"/></g>
       </svg>
       <span class="fence-badge">GEO · TIME</span>`;
     case 'modernise':

@@ -37,31 +37,43 @@ export const career: CareerEntry[] = [
   {
     id: 'timewave', year: '2019—2023', hash: '8e0d12', org: 'TimeWave AB', branch: 'main',
     title: 'Full-stack → UX/UI Developer', lane: 0,
-    text: 'Modernised the ERP, drove jQuery replacement with Vue, and built a Laravel back-office for hundreds of organisations.',
+    text: 'Modernised the ERP, drove jQuery replacement with Vue/React, and built a Laravel back-office for hundreds of organisations.',
     stack: ['vue', 'react', 'postgresql', 'git']
   },
   {
-    id: 'jeppesen', year: '2023—2025', hash: 'f91bb4', org: 'Jeppesen / Boeing', branch: 'feature/flight-planning', lane: 1, branchFrom: 3, mergeInto: 6,
-    title: 'Lead Frontend & UI/UX Developer',
-    text: 'Built and took a flight planning PWA PoC into production, with route plotting and direct customer iteration.',
-    stack: ['vue', 'graphql', 'python', 'kubernetes']
+    id: 'annevo', year: '2023—2024', hash: '3f9a21', org: 'Annevo', branch: 'main',
+    title: 'Full-stack Developer', lane: 0,
+    text: 'First consultancy tenure at Annevo, assigned to the Jeppesen/Boeing flight-planning PWA while studying for and earning Microsoft Azure certification.',
+    stack: ['typescript', 'vue', 'azure']
   },
   {
-    id: 'pim', year: '2024—2025', hash: '2ce42a', org: 'Side project', branch: 'side/pim', lane: 2, branchFrom: 3, mergeInto: 6,
+    id: 'jeppesen', year: '2023—2025', hash: 'f91bb4', org: 'Jeppesen / Boeing', branch: 'feature/flight-planning', lane: 1, branchFrom: 4, mergeInto: 8,
+    title: 'Lead Frontend Developer / Lead UI/UX Designer',
+    text: 'Assignment through Annevo and SolidX: delivered a cloud-first flight-planning PWA for Jeppesen, a Boeing company, with D3.js route plotting, Flask REST integration, direct customer iteration and Kubernetes/Helm delivery.',
+    stack: ['vue', 'typescript', 'python', 'kubernetes']
+  },
+  {
+    id: 'solidx', year: '2024—2025', hash: '7b4c02', org: 'SolidX AB', branch: 'main',
+    title: 'Senior Frontend Developer', lane: 0,
+    text: 'Continued the Jeppesen/Boeing assignment as a senior consultant at SolidX AB, focusing on frontend architecture, UX/UI design and API integration for the flight-planning PWA.',
+    stack: ['vue', 'typescript', 'kubernetes']
+  },
+  {
+    id: 'heypim', year: '2024—2025', hash: '2ce42a', org: 'HeyPIM', branch: 'side/heypim', lane: 2, branchFrom: 6, mergeInto: 8,
     title: 'Lead Engineer & Architect',
-    text: 'A sole-developed PIM platform for a furniture startup, designed around microservices and open-source AI tooling.',
-    stack: ['vue', 'postgresql', 'kafka', 'redis', 'prisma']
+    text: 'Sole architect and developer of HeyPIM, a multi-tenant product information management platform for makers and wholesalers — ingesting, enriching, searching and distributing product data across channels with open-source microservices and AI/RAG tooling.',
+    stack: ['bun', 'deno', 'vue', 'postgresql', 'redis', 'nats']
   },
   {
     id: 'capgemini', year: '2025—2026', hash: '91d5a0', org: 'Capgemini', branch: 'main', lane: 0,
     title: 'Senior Software Engineer',
-    text: 'Senior delivery lead within an automotive and cloud-native consultancy environment.',
+    text: 'Senior delivery lead within an automotive and cloud-native consultancy environment, later assigned to Volvo DTO.',
     stack: ['typescript', 'nestjs', 'azure', 'docker']
   },
   {
-    id: 'volvo', year: '2026—now', hash: 'HEAD', org: 'Volvo DTO', branch: 'feature/fleet-and-site', lane: 1, branchFrom: 6,
+    id: 'volvo', year: '2026—now', hash: 'HEAD', org: 'Volvo DTO', branch: 'feature/fleet-and-site', lane: 1, branchFrom: 8,
     title: 'Senior Software Engineer',
-    text: 'Geographical and time-based machine fencing, migration work and event-driven microservices for thousands of Volvo CE customers.',
+    text: 'Geographical and time-based machine fencing, migration work and event-driven microservices serving thousands of Volvo CE customers.',
     stack: ['nestjs', 'azure', 'kubernetes', 'postgresql']
   }
 ];
@@ -78,7 +90,7 @@ export interface Project {
 
 export const projects: Project[] = [
   { pr: '#144 feat(flight)', title: 'Flight planning PWA', org: 'Jeppesen / Boeing', text: 'Turned a Boeing flight engine into a route-optimising, cloud-first planning experience. The PoC became the foundation for full production development.', stack: ['Vue', 'D3.js', 'GeoJSON', 'Flask', 'Kubernetes', 'Helm'], visual: 'flight', photo: '/images/code.jpeg' },
-  { pr: '#087 feat(pim)', title: 'PIM for the future', org: 'Solo startup project', text: 'A lightweight, tenant-aware product information platform with semantic search, RAG knowledge bases and channel distribution.', stack: ['Bun', 'Deno', 'Vue', 'Kafka', 'Qdrant', 'Keycloak', 'Vault'], visual: 'pim', photo: '/images/server.jpeg' },
+  { pr: '#087 feat(heypim)', title: 'HeyPIM — PIM for the future', org: 'HeyPIM · solo startup project', text: 'A multi-tenant product information management platform for makers and wholesalers — centralising, enriching, searching and distributing product data across channels without enterprise complexity. Sole architect and developer of an open-source microservices platform with AI and RAG capabilities.', stack: ['Vue 3', 'Bun', 'Elysia', 'Deno', 'TypeScript', 'PostgreSQL', 'Redis', 'MinIO', 'Keycloak', 'Vault', 'NATS', 'Meilisearch', 'Traefik', 'Prometheus', 'Grafana', 'LangChain', 'RAG'], visual: 'pim', photo: '/images/server.jpeg' },
   { pr: '#039 feat(fencing)', title: 'Connected machines, boundaries', org: 'Volvo Construction Equipment', text: 'Designed and shipped geographical and time-based machine fencing for a production fleet serving customers worldwide.', stack: ['NestJS', 'TypeScript', 'GIS', 'Azure', 'PostgreSQL', 'Prisma'], visual: 'fencing', photo: '/images/machinery.jpeg' },
   { pr: '#018 refactor(erp)', title: 'From jQuery to Vue', org: 'TimeWave AB', text: 'Phased out legacy UI patterns in an ERP used for years, while keeping hundreds of organisations running during the migration.', stack: ['Vue', 'React', 'Laravel', 'MySQL', 'Ansible'], visual: 'modernise', photo: '/images/code.jpeg' },
   { pr: '#011 chore(infra)', title: 'One punch, all systems', org: 'Timer Group AB', text: 'Electron time tracking, a hybrid PWA, a multi-server cloud migration and automated payroll document workflows.', stack: ['Electron', 'Ionic', 'PHP', 'Linux', 'PhantomJS'], visual: 'migration', photo: '/images/server.jpeg' },
@@ -121,5 +133,16 @@ export const skills: SkillNode[] = [
   { key: 'git', label: 'Git', domain: 'Tooling', blurb: 'The medium this entire site is modelled after.' },
   { key: 'redis', label: 'Redis', domain: 'Data', blurb: 'Caching layer for the PIM platform.' },
   { key: 'prisma', label: 'Prisma', domain: 'Data', blurb: 'Type-safe ORM for Volvo DTO and the PIM platform.' },
-  { key: 'kafka', label: 'Apache Kafka', domain: 'Data', blurb: 'Task queueing for the sole-architected PIM platform.' }
+  { key: 'kafka', label: 'Apache Kafka', domain: 'Data', blurb: 'Task queueing for the sole-architected PIM platform.' },
+  { key: 'bun', label: 'Bun', domain: 'Runtime', blurb: 'API runtime and package manager for the HeyPIM platform.' },
+  { key: 'deno', label: 'Deno', domain: 'Runtime', blurb: 'Typed ingestion, dispatch and image-processing workers for HeyPIM.' },
+  { key: 'keycloak', label: 'Keycloak', domain: 'Identity', blurb: 'SSO, OIDC and role-based access control across HeyPIM tenants.' },
+  { key: 'vault', label: 'HashiCorp Vault', domain: 'Security', blurb: 'Secret management protecting HeyPIM credentials and tenant configuration.' },
+  { key: 'minio', label: 'MinIO', domain: 'Storage', blurb: 'S3-compatible object storage for HeyPIM media, imports and backups.' },
+  { key: 'nats', label: 'NATS', domain: 'Messaging', blurb: 'Event-driven messaging between the HeyPIM API, ingesters and workers.' },
+  { key: 'meilisearch', label: 'Meilisearch', domain: 'Search', blurb: 'Fast, typo-tolerant product indexing and search for HeyPIM catalogues.' },
+  { key: 'traefik', label: 'Traefik', domain: 'Infrastructure', blurb: 'Reverse proxy and ingress routing for the HeyPIM service mesh.' },
+  { key: 'elysia', label: 'Elysia', domain: 'Backend', blurb: 'Type-safe Bun web framework powering the HeyPIM REST API.' },
+  { key: 'prometheus', label: 'Prometheus', domain: 'Observability', blurb: 'Metrics collection and alerting across the HeyPIM microservices.' },
+  { key: 'grafana', label: 'Grafana', domain: 'Observability', blurb: 'Real-time dashboards for HeyPIM platform metrics and service health.' }
 ];

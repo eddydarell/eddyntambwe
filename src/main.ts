@@ -1,5 +1,5 @@
 import './styles.css';
-import { animate, createScope, stagger, splitText, scrambleText, onScroll } from 'animejs';
+import { animate, createScope, stagger, splitText, scrambleText } from 'animejs';
 import { startBoot } from './modules/boot';
 import { initTerminal } from './modules/terminal';
 import { initCareer } from './modules/career';
@@ -15,6 +15,43 @@ import { career } from './data';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 initTheme();
+
+function revealOnScroll(
+  elements: NodeListOf<Element>,
+  options: { y?: number; duration?: number; rootMargin?: string; threshold?: number } = {}
+) {
+  const { y = 28, duration = 760, rootMargin = '0px 0px -10% 0px', threshold = 0 } = options;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target as HTMLElement;
+      observer.unobserve(el);
+      animate(el, {
+        opacity: [0, 1],
+        translateY: [y, 0],
+        duration,
+        ease: 'out(4)',
+        onComplete: () => { el.style.willChange = 'auto'; }
+      });
+    });
+  }, { rootMargin, threshold });
+
+  elements.forEach((element) => {
+    const el = element as HTMLElement;
+    if (!el) return;
+    // Content above the viewport (browser scroll restoration) is shown without replaying.
+    if (el.getBoundingClientRect().bottom < 0) {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+      return;
+    }
+    // Apply the hidden start state before observing so the element never flashes in view.
+    el.style.opacity = '0';
+    el.style.transform = `translateY(${y}px)`;
+    el.style.willChange = 'opacity, transform';
+    observer.observe(el);
+  });
+}
 
 function initHeroMotion(isDesktop: boolean) {
   const revealTargets = document.querySelectorAll('.reveal');
@@ -43,21 +80,16 @@ function initHeroMotion(isDesktop: boolean) {
     });
   }
 
-  document.querySelectorAll('.section-head h2, .manifesto-copy h2, .contact h2').forEach((el) => {
-    onScroll({
-      target: el,
-      enter: 'bottom-=10% top',
-      leave: 'top-=30% bottom',
-      onEnter: () => animate(el, { opacity: [0, 1], translateY: [35, 0], duration: 800, ease: 'out(3)' })
-    });
+  revealOnScroll(document.querySelectorAll('.section-head h2, .manifesto-copy h2, .contact h2'), {
+    y: 26,
+    duration: 720,
+    rootMargin: '0px 0px -10% 0px'
   });
 
-  document.querySelectorAll('.project-card').forEach((card) => {
-    onScroll({
-      target: card,
-      enter: 'bottom-=8% top',
-      onEnter: () => animate(card, { opacity: [0, 1], translateY: [40, 0], duration: 850, ease: 'out(3)' })
-    });
+  revealOnScroll(document.querySelectorAll('.project-card'), {
+    y: 36,
+    duration: 820,
+    rootMargin: '0px 0px -8% 0px'
   });
 
   if (isDesktop) {

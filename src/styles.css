@@ -141,7 +141,7 @@ main>section[data-signal-active] .kicker{color:var(--lime)}
 .route-svg .route-point{animation:route-pulse 2.4s ease-in-out infinite}
 .route-svg .route-point:last-of-type{animation-delay:1.2s}
 .route-svg .flight-plane{offset-path:path("M70 220 C170 40 340 40 430 200");offset-rotate:auto;animation:flight-move 6s linear infinite}
-.route-svg .flight-plane path{fill:var(--lime);stroke:var(--ink);stroke-width:1}
+.route-svg .flight-plane rect{shape-rendering:geometricPrecision}
 @keyframes route-dash{to{stroke-dashoffset:-160}}
 @keyframes route-pulse{50%{r:8;opacity:.55}}
 @keyframes flight-move{from{offset-distance:0%}to{offset-distance:100%}}
@@ -164,9 +164,7 @@ main>section[data-signal-active] .kicker{color:var(--lime)}
 .fence-zone{fill:color-mix(in srgb,var(--lime) 7%,transparent);stroke:var(--lime);stroke-width:2;stroke-dasharray:11 7;animation:fence-dash 14s linear infinite}
 .fence-inner{fill:none;stroke:var(--coral);stroke-width:1;stroke-dasharray:5 9;opacity:.65;animation-direction:reverse;animation-duration:20s}
 .fence-machine{transform:translate(150px,150px);animation:fence-drive 9s ease-in-out infinite}
-.fence-machine rect{fill:var(--ink);stroke:var(--coral);stroke-width:2}
-.fence-machine circle{fill:var(--coral)}
-.fence-machine path{fill:none;stroke:var(--coral);stroke-width:2}
+.fence-machine rect{fill:var(--coral);stroke:none;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--coral) 35%,transparent))}
 .fence-badge{position:absolute;top:18px;left:24px;border:1px solid var(--coral);color:var(--coral);padding:6px 9px;font-family:'JetBrains Mono',monospace;font-size:9px;background:color-mix(in srgb,var(--ink) 80%,transparent)}
 @keyframes fence-dash{to{stroke-dashoffset:-180}}
 @keyframes fence-drive{0%,100%{transform:translate(150px,150px)}25%{transform:translate(305px,125px)}50%{transform:translate(375px,175px)}75%{transform:translate(245px,215px)}}

@@ -26,8 +26,8 @@ test.describe('portfolio', () => {
     await expect(page).toHaveTitle(/Eddy Ntambwe/);
     await expect(page.locator('.project-card')).toHaveCount(7);
     await expect(page.locator('#article-grid a')).toHaveCount(6);
-    await expect(page.locator('.career-card')).toHaveCount(8);
-    await expect(page.locator('.skill-node')).toHaveCount(16);
+    await expect(page.locator('.career-card')).toHaveCount(10);
+    await expect(page.locator('.skill-node')).toHaveCount(27);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Eddy Ntambwe/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://eddyntambwe.com/');
     expect(await page.locator('script[type="application/ld+json"]').textContent()).toContain('"@type": "Person"');
@@ -139,7 +139,7 @@ test.describe('portfolio', () => {
     await expect(nodes.nth(1)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#skill-announcement')).toContainText('Domain');
     await page.keyboard.press('End');
-    await expect(nodes.nth(15)).toBeFocused();
+    await expect(nodes.nth(26)).toBeFocused();
   });
 
   test('mobile layout has no horizontal overflow and keeps branch cards', async ({ page }) => {
@@ -148,7 +148,7 @@ test.describe('portfolio', () => {
     await waitForApp(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    await expect(page.locator('.career-card')).toHaveCount(8);
+    await expect(page.locator('.career-card')).toHaveCount(10);
     await expect(page.locator('.project-card')).toHaveCount(7);
     const canvas = page.locator('#career-canvas');
     const box = await canvas.boundingBox();

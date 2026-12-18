@@ -53,7 +53,10 @@ export function initSkills(): void {
   let selected: RingNode | undefined;
   let reveal: ReturnType<typeof animate> | undefined;
 
-  const buckets = [skills.slice(0, 5), skills.slice(5, 11), skills.slice(11, 16)];
+  const ringSize = Math.ceil(skills.length / 3);
+  const buckets = [0, 1, 2]
+    .map((ring) => skills.slice(ring * ringSize, ring * ringSize + ringSize))
+    .filter((bucket) => bucket.length > 0);
   const rings = buckets.map((bucket, ring) => bucket.map((skill, order): RingNode => {
     const button = document.createElement('button');
     button.className = 'skill-node';
