@@ -34,6 +34,16 @@ describe('Substack feed parser', () => {
     expect(articles[1].description).toBe('A short & bold summary.');
   });
 
+  it('keeps only the five latest articles, newest first', () => {
+    const items = Array.from({ length: 7 }, (_, index) => {
+      const day = String(index + 1).padStart(2, '0');
+      return `<item><title>Post ${index + 1}</title><link>https://eddyntambwe.substack.com/p/post-${index + 1}</link><pubDate>Mon, ${day} Dec 2025 10:00:00 GMT</pubDate></item>`;
+    }).join('');
+    const articles = parseFeed(`<rss><channel>${items}</channel></rss>`);
+    expect(articles).toHaveLength(5);
+    expect(articles.map((article) => article.title)).toEqual(['Post 7', 'Post 6', 'Post 5', 'Post 4', 'Post 3']);
+  });
+
   it('handles an empty or malformed feed', () => {
     expect(parseFeed('<rss></rss>')).toEqual([]);
     expect(parseFeed('not xml')).toEqual([]);

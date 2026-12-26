@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Fetch the latest Substack posts from the RSS feed at build time.
+// Fetch the five latest Substack posts from the RSS feed at build time.
 // Writes src/substack-articles.json. On network/parse failure the existing
 // file is kept so offline and Docker builds remain deterministic.
 
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const FEED_URL = process.env.SUBSTACK_FEED_URL || 'https://eddyntambwe.substack.com/feed';
-const MAX_ARTICLES = 6;
+const MAX_ARTICLES = 5;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TARGET = join(ROOT, 'src', 'substack-articles.json');
 

@@ -202,4 +202,11 @@ export function renderArticles(): void {
     a.innerHTML = `<span>${date} / substack</span><h3>${article.title}</h3><p>${article.description}</p><b>↗</b>`;
     grid.appendChild(a);
   });
+
+  const archive = document.createElement('a');
+  archive.href = 'https://eddyntambwe.substack.com';
+  archive.target = '_blank';
+  archive.rel = 'noreferrer';
+  archive.innerHTML = '<span>archive / substack</span><h3>Read on Substack</h3><p>Browse every essay and note in the archive.</p><b>↗</b>';
+  grid.appendChild(archive);
 }

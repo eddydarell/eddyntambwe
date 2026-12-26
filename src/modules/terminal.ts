@@ -1,10 +1,15 @@
 import { career, skills, projects } from '../data';
 import { applyTheme } from './theme';
+import { createArcade, matchLightSequence, type ArcadeEffect, LIGHT_SEQUENCES } from './arcade';
 import {
   buildFs,
   completeInput,
   escapeHtml,
+  FORTUNES,
+  listDirEntries,
+  parseLsArgs,
   parseCommand,
+  renderCowsay,
   resolveDir,
   resolvePath,
   splitPath,
@@ -40,6 +45,12 @@ export function initTerminal(): void {
   let cwd: string[] = [];
   const history = loadHistory();
   let historyIndex = history.length;
+  let closeArcade: (() => void) | null = null;
+
+  function launchArcade(effect: ArcadeEffect) {
+    closeArcade?.();
+    closeArcade = createArcade(effect, () => { closeArcade = null; });
+  }
 
   function promptPath(): string {
     return `~${cwd.length ? '/' + cwd.join('/') : ''}`;
@@ -47,6 +58,7 @@ export function initTerminal(): void {
 
   const triggers = document.querySelectorAll<HTMLElement>('#terminal-trigger, #hero-terminal');
   let opener: HTMLElement | null = null;
+  let focusTimer: number | undefined;
   triggers.forEach((trigger) => {
     trigger.setAttribute('aria-controls', terminal.id);
     trigger.setAttribute('aria-expanded', 'false');
@@ -58,9 +70,16 @@ export function initTerminal(): void {
     terminal.classList.add('open');
     terminal.setAttribute('aria-hidden', 'false');
     triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', 'true'));
-    setTimeout(() => { if (terminal.classList.contains('open')) input.focus(); }, 80);
+    if (focusTimer !== undefined) window.clearTimeout(focusTimer);
+    focusTimer = window.setTimeout(() => {
+      if (terminal.classList.contains('open') && !document.querySelector('#terminal-arcade')) input.focus();
+    }, 80);
   }
   function closeTerminal() {
+    if (focusTimer !== undefined) {
+      window.clearTimeout(focusTimer);
+      focusTimer = undefined;
+    }
     const restoreFocus = terminal.contains(document.activeElement);
     terminal.classList.remove('open');
     if (restoreFocus && opener?.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
@@ -78,6 +97,23 @@ export function initTerminal(): void {
       terminal.classList.contains('open') ? closeTerminal() : openTerminal();
     }
     if (e.key === 'Escape' && terminal.classList.contains('open')) closeTerminal();
+  });
+
+  const lightHistory: string[] = [];
+  const longestLightSequence = Math.max(...LIGHT_SEQUENCES.map((sequence) => sequence.lights.length));
+  terminal.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const light = event.target.closest<HTMLElement>('.terminal-light[data-light]');
+    if (!light) return;
+    const color = light.dataset.light;
+    if (!color) return;
+    lightHistory.push(color);
+    if (lightHistory.length > longestLightSequence) lightHistory.shift();
+    const matchedEffect = matchLightSequence(lightHistory);
+    if (matchedEffect) {
+      lightHistory.length = 0;
+      launchArcade(matchedEffect);
+    }
   });
 
   function print(html: string, cls = '') {
@@ -120,19 +156,29 @@ export function initTerminal(): void {
     );
   }
 
-  function listDir(target: string, args: string[]) {
-    const long = args.includes('-la') || args.includes('-l') || args.includes('-a');
-    const dir: FsDir | null = resolveDir(fs, cwd, target || '.');
-    if (!dir) { print(`ls: ${escapeHtml(target)}: No such file or directory`, 'err'); return; }
-    const entries = Object.entries(dir.children);
+  function humanReadableSize(size: number): string {
+    const units = ['B', 'K', 'M', 'G', 'T'];
+    let value = size;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+      value /= 1024;
+      unit++;
+    }
+    return `${unit === 0 ? value : value.toFixed(value < 10 ? 1 : 0)}${units[unit]}`;
+  }
+
+  function listDir(options: ReturnType<typeof parseLsArgs>) {
+    const dir: FsDir | null = resolveDir(fs, cwd, options.target || '.');
+    if (!dir) { print(`ls: ${escapeHtml(options.target)}: No such file or directory`, 'err'); return; }
+    const entries = listDirEntries(dir, options.all);
     if (!entries.length) { print('<span class="dim">(empty)</span>'); return; }
-    if (!long) {
+    if (!options.long) {
       print(entries.map(([name, node]) => (node.type === 'dir' ? `<b>${escapeHtml(name)}/</b>` : escapeHtml(name))).join('&nbsp;&nbsp;&nbsp;'));
       return;
     }
     printTable(entries.map(([name, node], i) => ({
       perm: node.type === 'dir' ? 'drwxr-xr-x' : '-rw-r--r--',
-      size: node.type === 'dir' ? '--' : `${node.size}b`,
+      size: node.type === 'dir' ? '--' : options.humanReadable ? humanReadableSize(node.size) : `${node.size}b`,
       date: `2026-${String((i % 12) + 1).padStart(2, '0')}-14`,
       name,
       isDir: node.type === 'dir'
@@ -156,16 +202,15 @@ export function initTerminal(): void {
 
   const commands: Record<string, (args: string[]) => void> = {
     help: () => print(
-      '<b>help</b>  ls [-la]  cd &lt;dir&gt;  cat &lt;file&gt;  pwd  whoami  echo  date  history  neofetch<br>' +
-      '<b>git log</b>  open &lt;section&gt;  theme light|dark  lang &lt;code&gt;  accent &lt;hex&gt;  sudo hire-me  clear  exit<br>' +
+      '<b>help</b>  ls  ls -l  ls -lh  ls -lah  cd &lt;dir&gt;  cat &lt;file&gt;  pwd  whoami  echo  date  history  neofetch<br>' +
+      '<b>git log</b>  open &lt;section&gt;  theme light|dark  lang &lt;code&gt;  accent &lt;hex&gt;  sudo contact-me  clear  exit<br>' +
+      '<b>cmatrix</b>  pacman  warp  dvd  cowsay &lt;message&gt;  fortune  man &lt;command&gt;<br>' +
       'Tab completes commands and paths. ↑/↓ recalls history.'
     ),
-    whoami: () => print('eddy ntambwe / senior software engineer / gothenburg, sweden'),
+    whoami: () => print('eddy ntambwe / Senior Software Solutions Engineer / gothenburg, sweden'),
     pwd: () => print(promptPath()),
     ls: (args) => {
-      const flags = args.filter((arg) => arg.startsWith('-'));
-      const target = args.find((arg) => !arg.startsWith('-')) ?? '';
-      listDir(target, flags);
+      listDir(parseLsArgs(args));
     },
     cat: (args) => catFile(args[0] ?? ''),
     cd: (args) => changeDir(args[0] ?? ''),
@@ -175,6 +220,7 @@ export function initTerminal(): void {
     neofetch,
     git: (args) => {
       if (args[0] === 'log') print(career.map((entry) => `<b>${entry.hash}</b> ${entry.org} — ${entry.title}`).join('<br>'));
+      else if (args[0] === 'push' && args.includes('--force')) print('remote: rejected — this career only moves forward.', 'err');
       else print('usage: git log', 'err');
     },
     open: (args) => {
@@ -192,9 +238,17 @@ export function initTerminal(): void {
       else print('usage: accent &lt;css-color&gt;', 'err');
     },
     sudo: (args) => {
-      if (args.join(' ') === 'hire-me') document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      const command = args.join(' ');
+      if (command === 'contact-me') document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      else if (command.startsWith('rm -rf')) print('nice try — the only deletions here are legacy code.', 'err');
       else print('Permission granted. But this terminal has no root.', 'err');
     },
+    cmatrix: () => launchArcade('cmatrix'),
+    pacman: () => launchArcade('pacman'),
+    warp: () => launchArcade('warp'),
+    dvd: () => launchArcade('dvd'),
+    cowsay: (args) => print(renderCowsay(args.join(' '))),
+    fortune: () => print(`<span class="dim">fortune:</span> ${escapeHtml(FORTUNES[Math.floor(Math.random() * FORTUNES.length)])}`),
     man: (args) => print(args[0] ? `No manual entry for ${escapeHtml(args[0])}. This isn't a real shell.` : 'usage: man &lt;command&gt;'),
     clear: () => { output.innerHTML = ''; },
     exit: () => closeTerminal()

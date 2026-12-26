@@ -15,7 +15,29 @@ export interface CompletionResult {
   candidates: string[];
 }
 
+export interface LsOptions {
+  long: boolean;
+  all: boolean;
+  humanReadable: boolean;
+  target: string;
+}
+
 export const TERMINAL_SECTIONS = ['hero', 'career', 'skills', 'projects', 'writing', 'contact'];
+
+export const FORTUNES = [
+  'Ship it. Then write the test.',
+  "There is no cloud — it is just someone else's computer.",
+  'A clean git history is a gift to your future self.',
+  'Delete more code. It is the cheapest performance win.',
+  'It works on my machine. Therefore, we will ship your machine.',
+  'The best error message is the one you never have to write.'
+];
+
+export function renderCowsay(message: string): string {
+  const text = message.trim() || 'moo. now ship it.';
+  const border = '_'.repeat(text.length + 2);
+  return `<pre style="margin:0;color:var(--terminal-value)"> ${border}\n&lt; ${escapeHtml(text)} &gt;\n ${'-'.repeat(text.length + 2)}\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )/\\\n                ||----w |\n                ||     ||</pre>`;
+}
 
 function file(content: string): FsFile {
   return { type: 'file', content, size: content.length };
@@ -34,16 +56,32 @@ export function buildFs(career: CareerEntry[], skills: SkillNode[], projects: Pr
 
   return dir({
     'README.md': file(
-      "Eddy Ntambwe — senior software engineer.\n\nRun 'cat career.log', 'ls projects', or 'neofetch' to explore.\nType 'help' for the full command list."
+      "Eddy Ntambwe — Senior Software Solutions Engineer.\n\nRun 'cat career.log', 'ls projects', or 'neofetch' to explore.\nType 'help' for the full command list."
     ),
     'career.log': file(career.map((entry) => `${entry.hash}  ${entry.year.padEnd(10)}  ${entry.org} — ${entry.title}`).join('\n')),
     'skills.json': file(JSON.stringify(skills.map((skill) => skill.label))),
-    'resume.pdf': file('[binary file — try: sudo hire-me]'),
+    'resume.pdf': file('[binary file — try: sudo contact-me]'),
+    '.profile': file('user=eddy\nshell=faux-zsh\n'),
     'secrets.txt': file(
-      "you found it.\n\nhints:\n- konami code: ↑ ↑ ↓ ↓ ← → ← → b a\n- try 'theme light'\n- click the footer moon to toggle the theme"
+      "you found it.\n\nhints:\n- konami code: ↑ ↑ ↓ ↓ ← → ← → b a\n- try 'theme light'\n- click the terminal lights: red → amber → green\n- longer light sequences unlock more: try 4, 5 or 6 clicks\n- try 'cmatrix', 'pacman', 'warp' or 'dvd' in the terminal\n- try 'cowsay hello', 'fortune', or 'git push --force'\n- click the footer moon to toggle the theme"
     ),
     projects: dir(projectFiles)
   });
+}
+
+export function parseLsArgs(args: string[]): LsOptions {
+  const optionArgs = args.filter((arg) => arg.startsWith('-'));
+  const flags = optionArgs.map((arg) => arg.slice(1)).join('');
+  return {
+    long: flags.includes('l'),
+    all: flags.includes('a'),
+    humanReadable: flags.includes('h'),
+    target: args.find((arg) => !arg.startsWith('-')) ?? ''
+  };
+}
+
+export function listDirEntries(dir: FsDir, includeHidden: boolean): Array<[string, FsNode]> {
+  return Object.entries(dir.children).filter(([name]) => includeHidden || !name.startsWith('.'));
 }
 
 export function escapeHtml(value: string): string {

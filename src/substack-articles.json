@@ -1,5 +1,11 @@
 [
   {
+    "title": "Don't Minify Your Codebase Yet",
+    "description": "AI writes most of the code now, so clean formatting can look like pure overhead. The numbers tell a messier story: indentation is a rounding error in…",
+    "date": "2026-12-20",
+    "url": "https://eddyntambwe.substack.com/p/dont-minify-your-codebase-yet"
+  },
+  {
     "title": "Deterministic Schema Fingerprinting",
     "description": "The Surprisingly Useful Side of Cryptography",
     "date": "2026-08-12",
@@ -22,17 +28,5 @@
     "description": "Hard, honest work is never lost",
     "date": "2025-12-23",
     "url": "https://eddyntambwe.substack.com/p/the-enduring-value-of-hard-honest"
-  },
-  {
-    "title": "Building Resilient Software",
-    "description": "The Art of Building for Now",
-    "date": "2025-12-06",
-    "url": "https://eddyntambwe.substack.com/p/building-resilient-software-df7"
-  },
-  {
-    "title": "The myth of the \"10x Engineer\"",
-    "description": "Why Collaboration Outperforms Individual Heroics",
-    "date": "2025-10-31",
-    "url": "https://eddyntambwe.substack.com/p/the-myth-of-the-10x-engineer"
   }
 ]

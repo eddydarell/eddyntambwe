@@ -20,43 +20,43 @@ export const career: CareerEntry[] = [
     id: 'dgda', year: '2013—2014', hash: 'a13f7c', org: 'DGDA / Ministry of Finance', branch: 'main',
     title: 'Software Developer', lane: 0,
     text: 'Designed a pharmacy and healthcare management module for customs agents in C#/VB.NET, backed by SQL Server and IIS.',
-    stack: ['git']
+    stack: ['git', 'C#', 'VB.NET', 'SQL Server', 'IIS']
   },
   {
     id: 'playipp', year: '2015—2016', hash: '6bd21e', org: 'PLAYipp AB', branch: 'main',
     title: 'Trainee → Software Developer', lane: 0,
     text: 'Vanilla JS and PHP digital signage, social feeds, a color picker and Raspberry Pi office automation.',
-    stack: ['git']
+    stack: ['git', 'Vanilla JavaScript', 'PHP', 'Facebook', 'X (Twitter)', 'Instagram']
   },
   {
     id: 'timer-group', year: '2016—2019', hash: '44c09a', org: 'Timer Group AB', branch: 'main',
     title: 'Trainee → Web Developer → Sys Admin', lane: 0,
     text: 'Punch-clock app, Ionic PWA, cloud migration, payroll PDF automation and full-stack delivery.',
-    stack: ['git', 'terraform']
+    stack: ['git', 'terraform', 'PHP', 'MySQL', 'JavaScript', 'jQuery', 'PhantomJS', 'Ionic', 'CSS', 'Bootstrap', 'Linux', 'CentOS', 'Windows', 'OP5live', 'Acronis Backup']
   },
   {
     id: 'timewave', year: '2019—2023', hash: '8e0d12', org: 'TimeWave AB', branch: 'main',
     title: 'Full-stack → UX/UI Developer', lane: 0,
     text: 'Modernised the ERP, drove jQuery replacement with Vue/React, and built a Laravel back-office for hundreds of organisations.',
-    stack: ['vue', 'react', 'postgresql', 'git']
+    stack: ['vue', 'react', 'postgresql', 'git', 'jQuery', 'ERP', 'Back office', 'Ansible']
   },
   {
     id: 'annevo', year: '2023—2024', hash: '3f9a21', org: 'Annevo', branch: 'main',
     title: 'Full-stack Developer', lane: 0,
-    text: 'First consultancy tenure at Annevo, assigned to the Jeppesen/Boeing flight-planning PWA while studying for and earning Microsoft Azure certification.',
+    text: 'First consultancy tenure at Annevo, assigned to the Jeppesen/Boeing flight-planning advisory system while studying for and earning Microsoft Azure certification.',
     stack: ['typescript', 'vue', 'azure']
   },
   {
     id: 'jeppesen', year: '2023—2025', hash: 'f91bb4', org: 'Jeppesen / Boeing', branch: 'feature/flight-planning', lane: 1, branchFrom: 4, mergeInto: 8,
     title: 'Lead Frontend Developer / Lead UI/UX Designer',
-    text: 'Assignment through Annevo and SolidX: delivered a cloud-first flight-planning PWA for Jeppesen, a Boeing company, with D3.js route plotting, Flask REST integration, direct customer iteration and Kubernetes/Helm delivery.',
-    stack: ['vue', 'typescript', 'python', 'kubernetes']
+    text: 'Assignment through Annevo and SolidX: delivered a cloud-first flight-planning advisory system for Jeppesen, a Boeing company, with D3.js route plotting, Flask REST integration, direct customer iteration and Kubernetes/Helm delivery.',
+    stack: ['vue', 'typescript', 'python', 'kubernetes', 'D3.js', 'GeoJSON', 'Flask', 'REST', 'Podman', 'Helm', 'Atmosphere Design System']
   },
   {
     id: 'solidx', year: '2024—2025', hash: '7b4c02', org: 'SolidX AB', branch: 'main',
     title: 'Senior Frontend Developer', lane: 0,
-    text: 'Continued the Jeppesen/Boeing assignment as a senior consultant at SolidX AB, focusing on frontend architecture, UX/UI design and API integration for the flight-planning PWA.',
-    stack: ['vue', 'typescript', 'kubernetes']
+    text: 'Continued the Jeppesen/Boeing assignment as a senior consultant at SolidX AB, focusing on frontend architecture, UX/UI design and API integration for the flight-planning advisory system.',
+    stack: ['vue', 'typescript', 'kubernetes', 'D3.js', 'GeoJSON', 'Flask', 'REST', 'Podman', 'Helm', 'Atmosphere Design System']
   },
   {
     id: 'heypim', year: '2024—now', hash: '2ce42a', org: 'HeyPIM', branch: 'side/heypim', lane: 2, branchFrom: 6,
@@ -72,9 +72,9 @@ export const career: CareerEntry[] = [
   },
   {
     id: 'volvo', year: '2026—now', hash: 'HEAD', org: 'Volvo DTO', branch: 'feature/fleet-and-site', lane: 1, branchFrom: 8,
-    title: 'Senior Software Engineer',
+    title: 'Senior Software Solutions Engineer',
     text: 'Geographical and time-based machine fencing, migration work and event-driven microservices serving thousands of Volvo CE customers.',
-    stack: ['nestjs', 'azure', 'kubernetes', 'postgresql']
+    stack: ['nestjs', 'azure', 'kubernetes', 'postgresql', 'Event-driven microservices', 'Microservice migration', 'Machine fencing']
   }
 ];
 
@@ -89,7 +89,7 @@ export interface Project {
 }
 
 export const projects: Project[] = [
-  { pr: '#144 feat(flight)', title: 'Flight planning PWA', org: 'Jeppesen / Boeing', text: 'Turned a Boeing flight engine into a route-optimising, cloud-first planning experience. The PoC became the foundation for full production development.', stack: ['Vue', 'D3.js', 'GeoJSON', 'Flask', 'Kubernetes', 'Helm'], visual: 'flight', photo: '/images/code.jpeg' },
+  { pr: '#144 feat(flight)', title: 'Flight planning advisory system', org: 'Jeppesen / Boeing', text: 'Turned a Boeing flight engine into a route-optimising, cloud-first planning experience. The PoC became the foundation for full production development.', stack: ['Vue', 'D3.js', 'GeoJSON', 'Flask', 'Kubernetes', 'Helm'], visual: 'flight', photo: '/images/code.jpeg' },
   { pr: '#087 feat(heypim)', title: 'HeyPIM — PIM for the future', org: 'HeyPIM · solo startup project', text: 'A multi-tenant product information management platform for makers and wholesalers — centralising, enriching, searching and distributing product data across channels without enterprise complexity. Sole architect and developer of an open-source microservices platform with AI and RAG capabilities.', stack: ['Vue 3', 'Bun', 'Elysia', 'Deno', 'TypeScript', 'PostgreSQL', 'Redis', 'MinIO', 'Keycloak', 'Vault', 'NATS', 'Meilisearch', 'Traefik', 'Prometheus', 'Grafana', 'LangChain', 'RAG'], visual: 'pim', photo: '/images/server.jpeg' },
   { pr: '#039 feat(fencing)', title: 'Connected machines, boundaries', org: 'Volvo Construction Equipment', text: 'Designed and shipped geographical and time-based machine fencing for a production fleet serving customers worldwide.', stack: ['NestJS', 'TypeScript', 'GIS', 'Azure', 'PostgreSQL', 'Prisma'], visual: 'fencing', photo: '/images/machinery.jpeg' },
   { pr: '#018 refactor(erp)', title: 'From jQuery to Vue', org: 'TimeWave AB', text: 'Phased out legacy UI patterns in an ERP used for years, while keeping hundreds of organisations running during the migration.', stack: ['Vue', 'React', 'Laravel', 'MySQL', 'Ansible'], visual: 'modernise', photo: '/images/code.jpeg' },

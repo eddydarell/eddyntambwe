@@ -4,14 +4,18 @@ import {
   buildFs,
   completeInput,
   escapeHtml,
+  FORTUNES,
+  listDirEntries,
+  parseLsArgs,
   parseCommand,
+  renderCowsay,
   resolveDir,
   resolvePath,
   splitPath
 } from '../../src/modules/terminal-core';
 
 const fs = buildFs(career, skills, projects);
-const commands = ['help', 'ls', 'cd', 'cat', 'pwd', 'whoami', 'echo', 'date', 'history', 'neofetch', 'git', 'open', 'theme', 'lang', 'accent', 'sudo', 'man', 'clear', 'exit'];
+const commands = ['help', 'ls', 'cd', 'cat', 'pwd', 'whoami', 'echo', 'date', 'history', 'neofetch', 'git', 'open', 'theme', 'lang', 'accent', 'sudo', 'cmatrix', 'pacman', 'warp', 'dvd', 'cowsay', 'fortune', 'man', 'clear', 'exit'];
 
 describe('terminal parser', () => {
   it('parses commands, args and lowercases the command', () => {
@@ -26,6 +30,12 @@ describe('terminal parser', () => {
   it('escapes HTML in user-controlled values', () => {
     expect(escapeHtml('<img src=x onerror="x">')).toBe('&lt;img src=x onerror=&quot;x&quot;&gt;');
   });
+
+  it('renders cowsay messages with escaping and a default moo', () => {
+    expect(renderCowsay('<b>hello</b>')).toContain('&lt; &lt;b&gt;hello&lt;/b&gt; &gt;');
+    expect(renderCowsay('')).toContain('moo. now ship it.');
+    expect(FORTUNES.length).toBeGreaterThan(0);
+  });
 });
 
 describe('virtual filesystem', () => {
@@ -36,18 +46,49 @@ describe('virtual filesystem', () => {
     expect(Object.keys(projectsDir!.children).length).toBe(projects.length);
   });
 
+  it('keeps a readable hidden profile and lists it only when requested', () => {
+    const profile = resolvePath(fs, [], '.profile');
+    expect(profile?.type).toBe('file');
+    if (profile?.type === 'file') expect(profile.content).toContain('shell=faux-zsh');
+
+    const readme = resolvePath(fs, [], 'README.md');
+    const careerLog = resolvePath(fs, [], 'career.log');
+    expect(readme?.type === 'file' && readme.content).toContain('Senior Software Solutions Engineer');
+    expect(careerLog?.type === 'file' && careerLog.content).toContain('Senior Software Engineer');
+    expect(careerLog?.type === 'file' && careerLog.content).toContain('Volvo DTO — Senior Software Solutions Engineer');
+
+    const root = resolveDir(fs, [], '.')!;
+    expect(listDirEntries(root, false).some(([name]) => name === '.profile')).toBe(false);
+    expect(listDirEntries(root, true).some(([name]) => name === '.profile')).toBe(true);
+  });
+
   it('normalises relative, home and parent paths', () => {
     expect(splitPath([], '~')).toEqual([]);
     expect(splitPath(['projects'], '..')).toEqual([]);
     expect(splitPath([], '~/projects/./')).toEqual(['projects']);
-    expect(splitPath(['projects'], 'flight-planning-pwa.md')).toEqual(['projects', 'flight-planning-pwa.md']);
+    expect(splitPath(['projects'], 'flight-planning-advisory-system.md')).toEqual(['projects', 'flight-planning-advisory-system.md']);
   });
 
   it('resolves files and rejects missing paths', () => {
-    const node = resolvePath(fs, [], 'projects/flight-planning-pwa.md');
+    const node = resolvePath(fs, [], 'projects/flight-planning-advisory-system.md');
     expect(node?.type).toBe('file');
     expect(resolvePath(fs, [], 'nope')).toBeNull();
     expect(resolveDir(fs, [], 'README.md')).toBeNull();
+  });
+});
+
+describe('ls options', () => {
+  it('defaults to plain, non-hidden output', () => {
+    expect(parseLsArgs([])).toEqual({ long: false, all: false, humanReadable: false, target: '' });
+    expect(parseLsArgs(['projects'])).toEqual({ long: false, all: false, humanReadable: false, target: 'projects' });
+  });
+
+  it('matches the common long, human-readable and hidden flag combinations', () => {
+    expect(parseLsArgs(['-l'])).toEqual({ long: true, all: false, humanReadable: false, target: '' });
+    expect(parseLsArgs(['-lh'])).toEqual({ long: true, all: false, humanReadable: true, target: '' });
+    expect(parseLsArgs(['-lah'])).toEqual({ long: true, all: true, humanReadable: true, target: '' });
+    expect(parseLsArgs(['-lha', 'projects'])).toEqual({ long: true, all: true, humanReadable: true, target: 'projects' });
+    expect(parseLsArgs(['-l', '-a', 'projects'])).toEqual({ long: true, all: true, humanReadable: false, target: 'projects' });
   });
 });
 
@@ -58,14 +99,14 @@ describe('tab completion', () => {
 
   it('suggests all commands sharing a prefix', () => {
     const result = completeInput('c', fs, [], commands);
-    expect(result.candidates).toEqual(['cat', 'cd', 'clear']);
+    expect(result.candidates).toEqual(['cat', 'cd', 'clear', 'cmatrix', 'cowsay']);
     expect(result.value).toBe('c');
   });
 
   it('completes directory arguments for cd', () => {
     expect(completeInput('cd pro', fs, [], commands).value).toBe('cd projects/');
     expect(completeInput('cd ', fs, [], commands).candidates).toEqual(['projects/']);
-    expect(completeInput('cat projects/flight', fs, [], commands).value).toBe('cat projects/flight-planning-pwa.md');
+    expect(completeInput('cat projects/flight-planning', fs, [], commands).value).toBe('cat projects/flight-planning-advisory-system.md');
   });
 
   it('completes file arguments for cat inside the current directory', () => {

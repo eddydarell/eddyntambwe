@@ -26,6 +26,8 @@ test.describe('portfolio', () => {
     await expect(page).toHaveTitle(/Eddy Ntambwe/);
     await expect(page.locator('.project-card')).toHaveCount(7);
     await expect(page.locator('#article-grid a')).toHaveCount(6);
+    await expect(page.locator('#article-grid a').last()).toContainText('Read on Substack');
+    await expect(page.locator('#article-grid a').last()).toHaveAttribute('href', 'https://eddyntambwe.substack.com');
     await expect(page.locator('.career-card')).toHaveCount(10);
     await expect(page.locator('.skill-node')).toHaveCount(27);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Eddy Ntambwe/);
@@ -37,6 +39,24 @@ test.describe('portfolio', () => {
     expect(errors).toEqual([]);
   });
 
+  test('shows the current identity, historical roles, project and DGDA skills', async ({ page }) => {
+    await waitForApp(page);
+
+    await expect(page.locator('.hero-role')).toHaveText(/Senior Software\s*Solutions Engineer/);
+    const capgemini = page.locator('.career-card').filter({ has: page.locator('h3', { hasText: 'Capgemini' }) });
+    const volvo = page.locator('.career-card').filter({ has: page.locator('h3', { hasText: 'Volvo DTO' }) });
+    await expect(capgemini.locator('button p')).toHaveText('Senior Software Engineer');
+    await expect(volvo.locator('button p')).toHaveText('Senior Software Solutions Engineer');
+    await expect(page.getByRole('heading', { name: 'Flight planning advisory system' })).toBeVisible();
+
+    const dgda = page.locator('.career-card').filter({ hasText: 'DGDA / Ministry of Finance' });
+    const skills = dgda.locator('.stack-row');
+    await expect(skills).toContainText('git');
+    await expect(skills).toContainText('C#');
+    await expect(skills).toContainText('IIS');
+    await expect(skills).toContainText('SQL Server');
+  });
+
   test('terminal supports history, tab completion and accessible output', async ({ page }) => {
     await waitForApp(page);
     await page.keyboard.press('Control+K');
@@ -46,6 +66,14 @@ test.describe('portfolio', () => {
     await expect(output).toHaveAttribute('role', 'log');
     await expect(output).toHaveAttribute('aria-live', 'polite');
     const input = page.locator('#terminal-input');
+
+    await input.fill('ls -lha');
+    await input.press('Enter');
+    const listing = output.locator('table');
+    await expect(listing).toBeVisible();
+    await expect(listing.locator('td').first()).toHaveText(/^[d-][rwx-]{9}$/);
+    const sizes = await listing.locator('td:nth-child(2)').allTextContents();
+    expect(sizes.some((size) => /^\d+(?:\.\d+)?[BKMGT]$/.test(size))).toBe(true);
 
     await input.fill('help');
     await input.press('Enter');
@@ -76,6 +104,101 @@ test.describe('portfolio', () => {
     await input.fill('<img src=x onerror=alert(1)>');
     await input.press('Enter');
     await expect(output).toContainText('<img src=x onerror=alert(1)>');
+  });
+
+  test('ls uses terminal-style output and flags', async ({ page }) => {
+    await waitForApp(page);
+    await page.keyboard.press('Control+K');
+    const input = page.locator('#terminal-input');
+    const output = page.locator('#terminal-output');
+
+    await input.fill('ls');
+    await input.press('Enter');
+    await expect(output.locator('table')).toHaveCount(0);
+    await expect(output.locator('p').last()).toContainText('README.md');
+    await expect(output.locator('p').last()).not.toContainText('.profile');
+
+    await input.fill('ls -l');
+    await input.press('Enter');
+    const longListing = output.locator('table').last();
+    await expect(longListing.locator('td').first()).toHaveText(/^[d-][rwx-]{9}$/);
+    await expect(longListing).not.toContainText('.profile');
+    expect((await longListing.locator('td:nth-child(2)').first().textContent()) ?? '').toMatch(/^\d+b$/);
+
+    await input.fill('ls -lh');
+    await input.press('Enter');
+    const readableListing = output.locator('table').last();
+    await expect(readableListing).not.toContainText('.profile');
+    expect((await readableListing.locator('td:nth-child(2)').first().textContent()) ?? '').toMatch(/^\d+(?:\.\d+)?[BKMGT]$/);
+
+    await input.fill('ls -lah');
+    await input.press('Enter');
+    await expect(output.locator('table').last()).toContainText('.profile');
+  });
+
+  test('terminal easter eggs respond to cowsay, fortune and force-push', async ({ page }) => {
+    await waitForApp(page);
+    await page.keyboard.press('Control+K');
+    const input = page.locator('#terminal-input');
+    const output = page.locator('#terminal-output');
+
+    await input.fill('cowsay hello');
+    await input.press('Enter');
+    await expect(output).toContainText('< hello >');
+    await expect(output).toContainText('^__^');
+
+    await input.fill('fortune');
+    await input.press('Enter');
+    await expect(output).toContainText('fortune:');
+
+    await input.fill('git push --force');
+    await input.press('Enter');
+    await expect(output).toContainText('only moves forward');
+
+    await input.fill('sudo rm -rf /');
+    await input.press('Enter');
+    await expect(output).toContainText('only deletions here are legacy code');
+  });
+
+  test('arcade commands launch and can be dismissed', async ({ page }) => {
+    await waitForApp(page);
+    await page.keyboard.press('Control+K');
+    const input = page.locator('#terminal-input');
+    const arcade = page.locator('#terminal-arcade');
+
+    for (const effect of ['cmatrix', 'pacman', 'warp', 'dvd']) {
+      await input.fill(effect);
+      await input.press('Enter');
+      await expect(arcade).toHaveAttribute('data-effect', effect);
+      await page.keyboard.press('Escape');
+      await expect(arcade).toHaveCount(0);
+    }
+
+    await input.fill('warp');
+    await input.press('Enter');
+    await arcade.getByRole('button', { name: 'Close warp' }).click();
+    await expect(arcade).toHaveCount(0);
+  });
+
+  test('terminal light sequences of different lengths launch their overlays', async ({ page }) => {
+    await waitForApp(page);
+    await page.keyboard.press('Control+K');
+    const arcade = page.locator('#terminal-arcade');
+    const sequences = [
+      { effect: 'cmatrix', lights: ['red', 'amber', 'green'] },
+      { effect: 'pacman', lights: ['green', 'green', 'amber', 'red'] },
+      { effect: 'warp', lights: ['amber', 'green', 'red', 'red', 'amber'] },
+      { effect: 'dvd', lights: ['green', 'amber', 'green', 'green', 'red', 'amber'] }
+    ];
+
+    for (const { effect, lights } of sequences) {
+      for (const light of lights) {
+        await page.locator(`.terminal-light[data-light="${light}"]`).click();
+      }
+      await expect(arcade).toHaveAttribute('data-effect', effect);
+      await page.keyboard.press('Escape');
+      await expect(arcade).toHaveCount(0);
+    }
   });
 
   test('contact form validates and falls back to mailto', async ({ page }) => {
@@ -184,6 +307,30 @@ test.describe('portfolio', () => {
     await expect(page.locator('#skill-announcement')).toContainText('Domain');
     await page.keyboard.press('End');
     await expect(nodes.nth(26)).toBeFocused();
+  });
+
+  test('skill terminal stays pinned while the orbit is visible', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await waitForApp(page);
+    const metrics = await page.evaluate(() => {
+      const layout = document.querySelector<HTMLElement>('.skills-layout')!;
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(0, window.scrollY + layout.getBoundingClientRect().top + 150);
+      const terminal = document.querySelector<HTMLElement>('.skill-terminal')!;
+      const orbit = document.querySelector<HTMLElement>('#skill-orbit')!;
+      return {
+        position: getComputedStyle(terminal).position,
+        terminalTop: terminal.getBoundingClientRect().top,
+        orbitTop: orbit.getBoundingClientRect().top,
+        orbitBottom: orbit.getBoundingClientRect().bottom
+      };
+    });
+
+    expect(metrics.position).toBe('sticky');
+    expect(metrics.terminalTop).toBeGreaterThanOrEqual(90);
+    expect(metrics.terminalTop).toBeLessThanOrEqual(100);
+    expect(metrics.orbitBottom).toBeGreaterThan(0);
+    expect(metrics.orbitTop).toBeLessThan(800);
   });
 
   test('mobile layout has no horizontal overflow and keeps branch cards', async ({ page }) => {

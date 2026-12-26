@@ -32,7 +32,7 @@ bun run preview   # preview the production build
 bun run test:e2e  # run Playwright E2E tests (requires a prior build)
 ```
 
-`bun run build` fetches the latest Substack posts from
+`bun run build` fetches the five latest Substack posts from
 `https://eddyntambwe.substack.com/feed` into `src/substack-articles.json`. If
 the network is unavailable the committed fallback file is kept, so offline and
 Docker builds stay deterministic. Run `bun run fetch:substack` to refresh the

@@ -31,5 +31,5 @@ Pexels photography is also served as AVIF/WebP responsive variants (`*-800.*`, `
 
 ## Content
 
-- Substack articles are pulled from the live feed at https://eddyntambwe.substack.com/feed and embedded in `src/data.ts`.
+- The five latest Substack articles are pulled from the live feed at https://eddyntambwe.substack.com/feed into `src/substack-articles.json` at build time.
 

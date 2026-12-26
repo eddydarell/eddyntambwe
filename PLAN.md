@@ -60,8 +60,10 @@ A dark, engineering-led portfolio where the whole career is presented as a Git r
 ## Easter eggs
 
 - `Ctrl/Cmd+K`, the header button, or the hero "Open terminal" link opens the terminal.
-- The terminal has a small virtual filesystem (`README.md`, `career.log`, `skills.json`, `resume.pdf`, `secrets.txt`, `projects/*.md`) with `ls -la`, `cd`, `cat`, `pwd`, `echo`, `date`, `history` (↑/↓ recall), `neofetch` (ASCII logo + stats), `man`, plus `git log`, `open`, `theme`, `lang`, `accent`, `sudo hire-me`, `clear`, `exit`.
-- `secrets.txt` hints at the other eggs (Konami code, `theme light`, the footer moon).
+- The terminal has a small virtual filesystem (`README.md`, `career.log`, `skills.json`, `resume.pdf`, `secrets.txt`, `projects/*.md`) with `ls` (plain), `ls -l` (long), `ls -lh` (long and human-readable), `ls -lah` (also includes hidden files), `cd`, `cat`, `pwd`, `echo`, `date`, `history` (↑/↓ recall), `neofetch` (ASCII logo + stats), `man`, plus `git log`, `open`, `theme`, `lang`, `accent`, `sudo contact-me`, `cmatrix`, `pacman`, `warp`, `dvd`, `cowsay`, `fortune`, `clear`, `exit`.
+- Full-screen Easter egg animations: `cmatrix`, `pacman` with a looping maze and chasing ghosts, a `warp` starfield, and a bouncing `dvd` logo.
+- Terminal lights use different sequence lengths: 3 clicks (`red → amber → green`) for `cmatrix`, 4 (`green → green → amber → red`) for `pacman`, 5 (`amber → green → red → red → amber`) for `warp`, and 6 (`green → amber → green → green → red → amber`) for `dvd`.
+- `secrets.txt` hints at the other eggs (Konami code, `theme light`, the footer moon, terminal light sequences, and `cowsay`/`fortune`/force-push).
 - The Konami code toggles themes.
 - The footer moon requires repeated activation.
 - Greetings cycle through English, French, Swedish, Swahili and Lingala.
